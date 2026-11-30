@@ -7,7 +7,7 @@
 #   (c) real 3DPW-train in every batch as in v9 (--mix_3dpw_labels, 30%, train split; 3DPW-validation evaluated each
 #       epoch), but from the NEW converter-v2.3 labels (threedpw_anny_v23/labels: Anny gender convention m -> 0.0,
 #       f -> 1.0, one frame grid for both actors), plus --mask_3dpw_hands 1 (3DPW finger labels are converter
-#       placeholders; docs/handover.md section 5, item 7)
+#       placeholders; docs/notes/handover.md section 5, item 7)
 # Everything else is the v5 recipe as in exp6 step c / the exp5 L1 control: backbone frozen except the last 4 blocks,
 # helper mask, use_anny_shape, alpha_shape 20, j2d/v2d 0.1, neck/hand boost x4, L1 rotmat 0.1, lr 1e-5, batch 4, and
 # the diag-manifest images excluded from sampling. Nothing here has been run yet.

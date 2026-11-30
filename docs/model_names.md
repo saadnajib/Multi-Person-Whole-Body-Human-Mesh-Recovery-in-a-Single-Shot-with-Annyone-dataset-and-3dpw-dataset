@@ -51,5 +51,5 @@ Notes:
   are passed by the Student-S/4 and later scripts and by the Student script, but `train.py` only parses them
   (`train.py:1722-1725`); no code reads them. No data augmentation was used.
 - Sources: `slurm/history/*.sh`, `slurm/train/*.sh`, `slurm/experiments/exp7_final_model.sh`,
-  `slurm/experiments/exp8_distill_vitb.sh`, `docs/handover.md` sections 0a, 1, 3.2 and 8, the draft's tables
+  `slurm/experiments/exp8_distill_vitb.sh`, `docs/notes/handover.md` sections 0a, 1, 3.2 and 8, the draft's tables
   `tab:main`, `tab:student_runs`, `tab:kd_epochs`, `tab:kd_eval` (`docs/thesis/draft_2026-10_original/main.tex`).

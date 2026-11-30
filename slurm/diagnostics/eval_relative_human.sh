@@ -1,6 +1,6 @@
 #!/bin/bash
 # Relative Human (RH) evaluation: predicted Anny age / gender per RH age group on real photos
-# (docs/handover.md 3.4 and section 5 item 12.1; docs/experiments_plan.md "Relative Human evaluation").
+# (docs/notes/handover.md 3.4 and section 5 item 12.1; docs/experiments_plan.md "Relative Human evaluation").
 # Array: index 0 = v5 00099 (plain), index 1 = exp6 fine-tuned v5 (its bone fix is in the checkpoint args, BONE_FIX='').
 #   sbatch --array=0-1 slurm/diagnostics/eval_relative_human.sh          # both models, val split
 #   SPLIT=test sbatch --array=0-1 slurm/diagnostics/eval_relative_human.sh

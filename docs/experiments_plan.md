@@ -1242,7 +1242,7 @@ and been read against the control arm.
 
 ## Relative Human evaluation (children, gender on real photos)
 
-**What it measures** (docs/handover.md 3.4, section 5 item 12.1). On Relative Human (RH) real photos, labelled per
+**What it measures** (docs/notes/handover.md 3.4, section 5 item 12.1). On Relative Human (RH) real photos, labelled per
 person with an age group (adult / teen / kid / baby) and gender: the model runs once per whole image, as the plain
 demo.py path does (672 px, fov 55, det_thresh 0.3, nms 3). Each detection's box comes from its projected vertices.
 Detections are matched one-to-one to RH people by IoU (greedy, >= 0.3) against `bbox_wb` (whole body) when the

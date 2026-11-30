@@ -3,7 +3,7 @@
 This repository builds on **[Multi-HMR](https://github.com/naver/multi-hmr)** (Baradel et al., ECCV'24).
 It studies human mesh recovery with the **[Anny](https://github.com/naver/anny)** body model, using synthetic AnnyOne images and real 3DPW images converted from SMPL labels.
 
-The completed thesis system uses a **ViT-B student**, distilled from our **Final ViT-L teacher** with supervised losses, feature distillation and output distillation. NAVER's released **Multi-HMR-Anny** checkpoint is the original external baseline. Earlier ViT-S students and Base/v5 are historical experiments, not the current student or the external baseline.
+The completed thesis system uses a **ViT-B student** whose output heads are transferred from our **Final ViT-L teacher** and which is trained with supervised losses, feature distillation and output distillation. An ablation shows that the teacher helps through the transferred heads; the two distillation losses add no measurable further effect in the configuration tested (see [Results](#results-recorded-so-far)). NAVER's released **Multi-HMR-Anny** checkpoint is the original external baseline. Earlier ViT-S students and Base/v5 are historical experiments, not the current student or the external baseline.
 
 The repository includes label conversion, training and evaluation, image comparisons, and video comparisons with optional temporal filtering and landmark-guided alignment. The network still processes individual frames; temporal filtering combines predictions across time during inference, without retraining.
 
@@ -110,13 +110,14 @@ Read this before trying to reproduce anything.
 ### Known defects
 
 The earlier v5 depth-target mismatch and bone-rotation investigation are documented in
-[diagnostics findings](docs/diagnostics_findings.md) and the [handover](docs/handover.md).
+[diagnostics findings](docs/diagnostics_findings.md) and the [handover](docs/notes/handover.md).
 Final incorporates the head-anchor target correction and bone correction; old v5 numbers
 must not be presented as current Final or Student results.
 
 Current limitations:
 
 - The completed 30-epoch Student reduces model cost but misses the teacher-based 95% accuracy-retention criteria on both evaluation sets.
+- The distillation losses are not shown to help: a ViT-B trained without them, but with the transferred teacher heads, reaches the same accuracy (one run per setting, one loss configuration).
 - Children, fingers and real-photo body-shape generalization remain limitations. The synthetic holdout contains adults and cannot establish child performance.
 - Converted 3DPW labels include fixed shape values and unavailable finger rotations. Label fitting does not remove differences between the SMPL and Anny body models.
 - Video filtering can reduce jitter but introduces lag. Landmark alignment uses an external detector and improves image agreement, which does not establish better ground-truth 3D accuracy. Rejected observations and tracking resets can still cause visible changes.
@@ -341,6 +342,12 @@ with heads frozen for the first 5 epochs and approximately 70% AnnyOne / 30% 3DP
 image sampling. See [model identities](docs/model_names.md) and
 [the training recipe](docs/thesis/tables/T11_student_recipe.tex).
 
+The distillation ablation is recorded in
+[`slurm/experiments/exp10_kd_ablation.sh`](slurm/experiments/exp10_kd_ablation.sh): one ViT-B without the two
+distillation losses (teacher heads kept) and one without any teacher, same data and schedule. Its results are in
+[Results](#results-recorded-so-far); the launcher and the collectors are described in
+[the experiments plan](docs/experiments_plan.md).
+
 The following **historical ViT-S experiments** explain the earlier development.
 Student: `dinov2_vits14` (384-d). Teacher: frozen ViT-L (1024-d).
 
@@ -422,8 +429,31 @@ computation and 2.10× faster forward time than its teacher, but higher reconstr
 error. Against the original baseline, it has 3.76× fewer parameters and lower 3DPW
 PVE/MPJPE, while PA-PVE is higher. Model-forward timings exclude rendering and video I/O.
 
-Sources: [thesis results](docs/thesis/numbers_results.tex),
-[baseline handover record](docs/handover.md), and [student comparison table](docs/thesis/tables/T17_student.tex).
+**Distillation ablation** (ViT-B, same data, schedule and backbone initialisation; one run each; errors in mm):
+
+| Model | Distillation losses | Teacher heads | Holdout PVE | 3DPW test PVE | 3DPW test MPJPE |
+|---|:---:|:---:|---:|---:|---:|
+| Student (reported) | yes | yes | 119.6 | 110.1 | 112.0 |
+| Student, repeat run | yes | yes | 117.1 | 110.1 | 111.5 |
+| Without distillation losses | no | yes | 118.2 | 110.0 | 111.6 |
+| Without teacher | no | no | 122.6 | 116.7 | 123.1 |
+
+Removing the distillation losses changes no error by more than the difference between two runs of the same
+configuration. Removing the teacher altogether costs 6.6 mm PVE and 11.6 mm MPJPE on 3DPW. The teacher's benefit
+therefore comes through the transferred heads (with their warm-up freeze and the teacher's bone correction in
+training). The finding holds for this loss weighting, feature layer and schedule only.
+
+**Temperature and training length on validation data** (300 3DPW validation images, last epoch): the 3DPW validation
+PVE lies between 85.2 mm (T = 8) and 87.7 mm (T = 2) over five temperatures, while two runs at T = 4 differ by 1.5 mm;
+60 instead of 30 epochs lowers the synthetic holdout PVE but not the 3DPW PVE. T = 4 and 30 epochs were fixed before
+training and kept.
+
+**Student on Relative Human** (635 validation photographs; evaluated after the thesis was submitted, so not in the
+thesis): recall 67.1% (teacher 64.7%), child-vs-adult AUC 0.678 (teacher 0.719), gender accuracy 45.6% (teacher
+64.2%). The student finds people about as often as the teacher but predicts age and gender less reliably.
+
+Sources: [ablation and validation tables](docs/thesis/data/kd_ablation_table.csv), [thesis results](docs/thesis/numbers_results.tex),
+[baseline handover record](docs/notes/handover.md), and [student comparison table](docs/thesis/tables/T17_student.tex).
 Earlier v5/ViT-S results and legacy qualitative ablations remain in the handover
 and `results/demos/`. Images in `docs/thesis/figures/img/` mainly compare Base/v5
 with Final; they must not be relabelled as current Student-versus-NAVER results.
@@ -484,7 +514,7 @@ sbatch slurm/demo/run_demo.sh
 Legacy training checkpoints are written to `logs/anny_model/<run>/checkpoints/<epoch>.pt`, and only the 10 most recent are kept.
 For exp8, use the `results/experiments/` checkpoint and correction metadata listed in the comparison section above.
 **For legacy resume workflows, copy the final checkpoint to `models/multiHMR/<run>_<epoch>.pt` before launching anything that resumes from it.**
-`docs/cluster_commands.txt` contains example copy commands.
+`docs/notes/cluster_commands.txt` contains example copy commands.
 
 ---
 

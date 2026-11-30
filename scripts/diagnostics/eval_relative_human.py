@@ -1,5 +1,5 @@
 """
-Relative Human (RH) evaluation: predicted Anny age and gender on real photos (docs/handover.md 3.4, section 5 item 12.1).
+Relative Human (RH) evaluation: predicted Anny age and gender on real photos (docs/notes/handover.md 3.4, section 5 item 12.1).
 
 What it measures
   Per RH age group (adult / teen / kid / baby): how many labelled people are matched by a detection (recall), the mean
