@@ -1,0 +1,3320 @@
+{
+ "meta": {
+  "base": "docs/presentations/2026-12_defence/source/final_supervisor_presentation.pptx",
+  "thesis": "docs/thesis/thesis_draft_2026-11-13.pdf (submitted 15 Nov 2026)",
+  "talk_minutes": 20,
+  "note": "Slides are listed in talk order. 'src' = slide number in the author's base deck (kept, edited only as listed under 'changes'); 'new' = slide added in the base deck's visual language. Coordinates in inches."
+ },
+ "slides": [
+  {
+   "src": 1,
+   "part": "main",
+   "id": "title",
+   "changes": [
+    "Title set to the thesis title (was 'multi-person human mesh recovery with the Anny body model, AnnyOne and 3DPW').",
+    "Title box made shorter; author, 'Master's thesis defence', university and reviewers added below it.",
+    "Speaker notes added (the slide had none)."
+   ],
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Multi-Person Human Mesh Recovery with the Anny Body Model"
+    },
+    {
+     "op": "move",
+     "shape": "Title 1",
+     "x": 1.67,
+     "y": 1.0,
+     "w": 10.0,
+     "h": 2.6
+    }
+   ],
+   "elements": [
+    {
+     "t": "text",
+     "text": "Muhammad Saad Najib",
+     "x": 1.67,
+     "y": 3.95,
+     "w": 10.0,
+     "h": 0.55,
+     "size": 28,
+     "bold": true,
+     "color": "142D45",
+     "align": "c"
+    },
+    {
+     "t": "text",
+     "text": "Master's thesis defence",
+     "x": 1.67,
+     "y": 4.55,
+     "w": 10.0,
+     "h": 0.5,
+     "size": 22,
+     "color": "087F8C",
+     "bold": true,
+     "align": "c"
+    },
+    {
+     "t": "text",
+     "text": "RPTU University Kaiserslautern-Landau, Department of Computer Science",
+     "x": 1.17,
+     "y": 5.3,
+     "w": 11.0,
+     "h": 0.5,
+     "size": 20,
+     "color": "20374B",
+     "align": "c"
+    },
+    {
+     "t": "text",
+     "text": "Reviewers: Prof. Dr. Didier Stricker and Muhammad Saif Ullah Khan",
+     "x": 1.17,
+     "y": 5.85,
+     "w": 11.0,
+     "h": 0.5,
+     "size": 20,
+     "color": "20374B",
+     "align": "c"
+    }
+   ],
+   "numbers": [],
+   "notes": "Good morning, and thank you for coming. My name is Muhammad Saad Najib. Today I present my master's thesis: Multi-Person Human Mesh Recovery with the Anny Body Model. My reviewers are Professor Stricker and Saif Ullah Khan. The talk takes about twenty minutes. First I explain the problem and my four research questions. Then the data, the teacher, the student, and the results. I will also show clearly what did not work and what I cannot claim. At the end I answer the four questions. I have backup slides for details, so please ask."
+  },
+  {
+   "src": 2,
+   "part": "main",
+   "id": "problem",
+   "changes": [],
+   "numbers": [],
+   "notes_keep": true
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "rq",
+   "title": "Research questions",
+   "elements": [
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.55,
+     "w": 5.95,
+     "h": 2.15,
+     "num": "1",
+     "head": "Real-image labels",
+     "body": "Can 3DPW's SMPL labels be converted to Anny, and what do they constrain?",
+     "size": 20,
+     "head_size": 22
+    },
+    {
+     "t": "card",
+     "x": 6.78,
+     "y": 2.55,
+     "w": 5.95,
+     "h": 2.15,
+     "num": "2",
+     "head": "Compact model",
+     "body": "How much smaller and faster is a ViT-B student, what accuracy does it lose, and what does distillation add?",
+     "size": 20,
+     "head_size": 22
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 4.9,
+     "w": 5.95,
+     "h": 2.15,
+     "num": "3",
+     "head": "Several people",
+     "body": "How does detection recall depend on the number of people in an image?",
+     "size": 20,
+     "head_size": 22
+    },
+    {
+     "t": "card",
+     "x": 6.78,
+     "y": 4.9,
+     "w": 5.95,
+     "h": 2.15,
+     "num": "4",
+     "head": "Video",
+     "body": "Do temporal filtering and landmark alignment make the student steadier on video?",
+     "size": 20,
+     "head_size": 22
+    }
+   ],
+   "numbers": [],
+   "notes": "These are my four research questions, in the order of the thesis. The first is about labels. 3DPW is a real video dataset, but its labels are in the SMPL body model. Can I convert them to Anny, and what do the converted labels really tell the network? The second is the main question. I train a small ViT-B student from a large ViT-L teacher. How much smaller and faster is it? How much accuracy does it lose? And what does distillation contribute? The third question is about crowds: how does detection recall change with the number of people in the image? The fourth is about video. The student works frame by frame. Do a temporal filter and an alignment to 2D landmarks make its output steadier?"
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "bodymodels",
+   "title": "SMPL and Anny",
+   "elements": [
+    {
+     "t": "message",
+     "text": "Anny replaces SMPL's unnamed shape coefficients with named values such as age"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 3.0,
+     "w": 4.0,
+     "h": 4.05
+    },
+    {
+     "t": "image",
+     "key": "smpl",
+     "x": 0.75,
+     "y": 3.1,
+     "w": 1.8,
+     "h": 3.4,
+     "note": "thesis Figure 2.2(a): SMPL label of a 3DPW person"
+    },
+    {
+     "t": "image",
+     "key": "anny",
+     "x": 2.65,
+     "y": 3.1,
+     "w": 1.8,
+     "h": 3.4,
+     "note": "thesis Figure 2.2(c): converted Anny label of the same person"
+    },
+    {
+     "t": "text",
+     "text": "SMPL",
+     "x": 0.75,
+     "y": 6.5,
+     "w": 1.8,
+     "h": 0.45,
+     "size": 18,
+     "bold": true,
+     "color": "087F8C",
+     "align": "c"
+    },
+    {
+     "t": "text",
+     "text": "Anny",
+     "x": 2.65,
+     "y": 6.5,
+     "w": 1.8,
+     "h": 0.45,
+     "size": 18,
+     "bold": true,
+     "color": "087F8C",
+     "align": "c"
+    },
+    {
+     "t": "table",
+     "x": 4.9,
+     "y": 3.0,
+     "w": 7.83,
+     "cols": [
+      1.2,
+      1.7,
+      1.7
+     ],
+     "row_h": 0.56,
+     "size": 16,
+     "rows": [
+      [
+       "",
+       "SMPL",
+       "Anny"
+      ],
+      [
+       "Skeleton",
+       "24 joints",
+       "163 bones"
+      ],
+      [
+       "Shape",
+       "10 unnamed coefficients",
+       "11 named values"
+      ],
+      [
+       "Children",
+       "separate infant model",
+       "age value"
+      ],
+      [
+       "Licence",
+       "research licence",
+       "Apache 2.0 and CC0"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": "Left: one 3DPW person as an SMPL label and as my converted Anny label. Both are labels, not predictions.",
+     "x": 4.9,
+     "y": 6.0,
+     "w": 7.83,
+     "h": 0.9,
+     "size": 16,
+     "color": "526779"
+    }
+   ],
+   "numbers": [
+    [
+     "24",
+     "macro:BgSmplJoints"
+    ],
+    [
+     "163",
+     "macro:BgAnnyBones"
+    ],
+    [
+     "11",
+     "macro:BgAnnyPhenotypes"
+    ],
+    [
+     "2.0",
+     "thesis"
+    ]
+   ],
+   "notes": "Here is the difference between the two body models. SMPL is used in most earlier work and in the 3DPW labels. It has 24 joints. Its shape is ten statistical coefficients, learned from scans of adults. These numbers have no direct meaning, and children need a separate model. Anny has 163 bones for the whole body, including face and fingers. Its shape is eleven named values, such as age, gender, height and weight. So a prediction is easy to read: older, heavier, taller. Age zero is a baby, so children are inside the model. Anny is openly licensed, under Apache 2.0 and CC0. But the only Anny dataset, AnnyOne, is synthetic. On the left you see one 3DPW person: the SMPL label and my converted Anny label of the same frame."
+  },
+  {
+   "src": 3,
+   "part": "main",
+   "id": "baseline_arch",
+   "changes": [
+    "Title typo fixed: 'Baseline model architecture (original mutihmr)' -> 'Baseline model architecture (Multi-HMR)'.",
+    "Notes: 'our external reference is specifically NAVER's released Anny checkpoint' -> uses the thesis name 'the released baseline'."
+   ],
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Baseline model architecture (Multi-HMR)"
+    }
+   ],
+   "numbers": [
+    [
+     "672",
+     "macro:BgInputRes"
+    ]
+   ],
+   "notes_edits": [
+    [
+     "our external reference is specifically NAVER’s released Anny checkpoint",
+     "our external reference, the released baseline, is NAVER’s released Anny checkpoint"
+    ]
+   ]
+  },
+  {
+   "src": 14,
+   "part": "main",
+   "id": "dataset",
+   "changes": [
+    "Moved before the training slides.",
+    "'100-image  holdout' -> '100-image holdout (222 people, no children)'.",
+    "Line added under the cards: Relative Human validation (635 photographs, 2,130 people), evaluation only.",
+    "Speaker notes added (the slide had none)."
+   ],
+   "ops": [
+    {
+     "op": "replace",
+     "shape": "TextBox 10",
+     "old": "100-image  holdout",
+     "new": "100-image holdout (222 people, no children)"
+    }
+   ],
+   "elements": [
+    {
+     "t": "text",
+     "text": "Relative Human validation: 635 real photos, 2,130 people; evaluation only",
+     "x": 0.6,
+     "y": 6.55,
+     "w": 12.1,
+     "h": 0.45,
+     "size": 18,
+     "bold": true,
+     "color": "087F8C",
+     "align": "c"
+    }
+   ],
+   "numbers": [
+    [
+     "579,860",
+     "macro:DataAnnyOneTrainImages"
+    ],
+    [
+     "100",
+     "macro:DataHoldoutImages"
+    ],
+    [
+     "222",
+     "macro:DiagHoldoutPeople"
+    ],
+    [
+     "70",
+     "macro:DataMixAnnyOne"
+    ],
+    [
+     "5,882",
+     "macro:DataThreeDPWTrainImages"
+    ],
+    [
+     "2,622",
+     "macro:DataThreeDPWValImages"
+    ],
+    [
+     "8,190",
+     "macro:DataThreeDPWTestImages"
+    ],
+    [
+     "30",
+     "macro:DataMixThreeDPW"
+    ],
+    [
+     "635",
+     "macro:DataRHValImages"
+    ],
+    [
+     "2,130",
+     "macro:DataRHValPeople"
+    ]
+   ],
+   "notes": "I use three data sources. AnnyOne is synthetic, with exact Anny labels for pose, shape and camera. I train on 579,860 images. The last 100 images, with 222 people, are my synthetic test set, the holdout. It has no children. The second source is 3DPW, real video. Its labels describe SMPL bodies, so I converted them to Anny. Each training batch takes 70 percent AnnyOne and 30 percent converted 3DPW. The 3DPW test split, 8,190 images, is never used for training. The validation images are used only to monitor training and for the sensitivity analysis. The third source is Relative Human: real photographs, often crowded and with children. They have boxes, an age group and a gender, but no 3D bodies. I use them only for evaluation."
+  },
+  {
+   "src": 15,
+   "part": "main",
+   "id": "labels_steps",
+   "changes": [
+    "Title shortened to 'How the 3DPW labels were converted' (the old title did not fit its box or repeated on three slides)."
+   ],
+   "numbers": [],
+   "notes_keep": true,
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "How the 3DPW labels were converted"
+    }
+   ]
+  },
+  {
+   "src": 17,
+   "part": "main",
+   "id": "labels_check",
+   "changes": [
+    "Line added under the result: what the converted labels cannot constrain (gender from 3DPW, age fixed at 0.55, 8 constant shape values, hands and upper neck at rest).",
+    "Speaker notes added (the slide had none).",
+    "Title shortened to 'Converted labels on a real frame' (the old title did not fit its box or repeated on three slides)."
+   ],
+   "elements": [
+    {
+     "t": "text",
+     "text": "Limits: gender from 3DPW, age fixed at 0.55, 8 shape values constant; hands and upper neck at rest",
+     "x": 0.6,
+     "y": 6.55,
+     "w": 12.1,
+     "h": 0.45,
+     "size": 18,
+     "color": "20374B"
+    }
+   ],
+   "numbers": [
+    [
+     "14.1",
+     "macro:DataCheckJointsNew"
+    ],
+    [
+     "0.55",
+     "macro:DataFixedAge"
+    ],
+    [
+     "8",
+     "macro:DataConstantCount"
+    ]
+   ],
+   "notes": "This answers the first research question. Here is one converted test label: the image, the original SMPL label, and my Anny label. A separate check reads the finished label files and compares them with 3DPW. The median joint gap is 14.1 millimetres. This check also found three real defects in my first label set, for example a reversed gender. I fixed them before training the teacher. But the labels have clear limits. Joints cannot tell age or weight. So gender comes from the 3DPW metadata, age is fixed at 0.55, an adult value, and eight shape values are the same for every person. The hands and the upper neck stay at rest. So the real labels can teach pose, height and proportions, but not age.",
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Converted labels on a real frame"
+    }
+   ]
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "teacher",
+   "title": "Teacher corrections",
+   "elements": [
+    {
+     "t": "message",
+     "text": "The teacher fixes two hidden faults: wrong anchor targets and four flipped bones"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 3.0,
+     "w": 6.0,
+     "h": 1.25,
+     "head": "1. Head-anchor targets",
+     "body": "The mesh hangs from the head joint; targets are now built there, not at the pelvis.",
+     "align": "l",
+     "head_size": 18,
+     "size": 16
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 4.35,
+     "w": 6.0,
+     "h": 1.25,
+     "head": "2. Bone correction",
+     "body": "One fixed rotation for neck02, head and two hand bones; no parameters.",
+     "align": "l",
+     "head_size": 18,
+     "size": 16
+    },
+    {
+     "t": "image",
+     "key": "holdout",
+     "x": 0.6,
+     "y": 5.75,
+     "w": 6.0,
+     "h": 1.3,
+     "align": "l",
+     "note": "thesis Figure 5.6 (holdout 579862): image, ground truth, initial model, teacher; tag band removed"
+    },
+    {
+     "t": "table",
+     "x": 6.8,
+     "y": 3.0,
+     "w": 5.93,
+     "cols": [
+      2.6,
+      1.5,
+      1.1
+     ],
+     "row_h": 0.38,
+     "size": 14,
+     "rows": [
+      [
+       "AnnyOne holdout",
+       "Uncorrected teacher",
+       "Teacher"
+      ],
+      [
+       "Root error (mm)",
+       "1402",
+       "728"
+      ],
+      [
+       "Drawn size (1 = right)",
+       "0.59",
+       "0.78"
+      ],
+      [
+       "neck02 error (deg)",
+       "175.8",
+       "4.8"
+      ],
+      [
+       "Neck girth (1 = right)",
+       "0.464",
+       "0.996"
+      ],
+      [
+       "Fingers (deg)",
+       "17.4",
+       "8.3"
+      ],
+      [
+       "PVE (mm)",
+       "77.4",
+       "73.7"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": "Image: input, ground truth, initial model, teacher. The PVE gap lies within run-to-run variation; the other gaps do not.",
+     "x": 6.8,
+     "y": 5.85,
+     "w": 5.93,
+     "h": 1.2,
+     "size": 15,
+     "color": "526779"
+    }
+   ],
+   "numbers": [
+    [
+     "1402",
+     "macro:ControlRootErr"
+    ],
+    [
+     "728",
+     "macro:FinalRootErr"
+    ],
+    [
+     "0.59",
+     "macro:ControlSize"
+    ],
+    [
+     "0.78",
+     "macro:FinalSize"
+    ],
+    [
+     "175.8",
+     "macro:ControlNeckTwo"
+    ],
+    [
+     "4.8",
+     "macro:FinalNeckTwo"
+    ],
+    [
+     "0.464",
+     "macro:ControlGirth"
+    ],
+    [
+     "0.996",
+     "macro:FinalGirth"
+    ],
+    [
+     "17.4",
+     "macro:ControlFingers"
+    ],
+    [
+     "8.3",
+     "macro:FinalFingers"
+    ],
+    [
+     "77.4",
+     "macro:ControlPVE"
+    ],
+    [
+     "73.7",
+     "macro:FinalPVE"
+    ]
+   ],
+   "notes": "The teacher is a ViT-L model. It is fine-tuned on AnnyOne and converted 3DPW, with two corrections. I found both by diagnostic experiments. First, depth. The network places the mesh by its head joint, but the training targets were built at the pelvis. So every body was placed too far from the camera. I now build the targets at the head. Second, the neck. Two neck bones were turned by about half a turn, and the neck skin became very thin. A fixed rotation per bone corrects this, also for two hand bones. The table compares the teacher with the same training without the corrections. The root error falls from 1402 to 728 millimetres, and the neck and the fingers are fixed. PVE hardly changes. That is expected, because PVE aligns the pelvis first and does not see depth."
+  },
+  {
+   "src": 5,
+   "part": "main",
+   "id": "st_arch",
+   "changes": [
+    "Line added under the diagram: the student's cost against the teacher (3.14x fewer parameters, 3.19x fewer FLOPs, 2.10x faster)."
+   ],
+   "elements": [
+    {
+     "t": "text",
+     "text": "Student against teacher: 3.14× fewer parameters, 3.19× fewer FLOPs, 2.10× faster (one L40S, same job)",
+     "x": 0.6,
+     "y": 6.95,
+     "w": 11.4,
+     "h": 0.42,
+     "size": 16,
+     "bold": true,
+     "color": "087F8C",
+     "align": "c"
+    }
+   ],
+   "numbers": [
+    [
+     "1,024",
+     "macro:BgProjOut"
+    ],
+    [
+     "768",
+     "macro:BgProjIn"
+    ],
+    [
+     "3.14",
+     "macro:ParamRatioStudent"
+    ],
+    [
+     "3.19",
+     "macro:FlopRatioStudent"
+    ],
+    [
+     "2.10",
+     "macro:SpeedRatioStudent"
+    ]
+   ],
+   "notes_edits": [
+    [
+     "At deployment the teacher is removed, but the projector stays because the student heads need its output.",
+     "At deployment the teacher is removed, but the projector stays because the student heads need its output.\n-The result: 3.14 times fewer parameters, 3.19 times fewer FLOPs, and 2.10 times faster on the same GPU."
+    ]
+   ]
+  },
+  {
+   "src": 7,
+   "part": "main",
+   "id": "losses",
+   "changes": [],
+   "numbers": [],
+   "notes_keep": true
+  },
+  {
+   "src": 10,
+   "part": "main",
+   "id": "metrics",
+   "changes": [],
+   "numbers": [],
+   "notes_keep": true
+  },
+  {
+   "src": 11,
+   "part": "main",
+   "id": "photo",
+   "changes": [
+    "Picture made smaller to make room for a message line and a caption.",
+    "Message line added: both models find all three people.",
+    "Caption added: no ground truth; the image label 'Original Multi-HMR-Anny (NAVER)' is the released baseline.",
+    "Speaker notes added (the slide had none)."
+   ],
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Results: a real photograph"
+    },
+    {
+     "op": "move",
+     "shape": "Picture 4",
+     "x": 1.3,
+     "y": 2.95,
+     "w": 10.73,
+     "h": 3.92
+    }
+   ],
+   "elements": [
+    {
+     "t": "message",
+     "text": "On a real stage photo, the student and the released baseline both find all three singers"
+    },
+    {
+     "t": "text",
+     "text": "No ground truth: the student runs on a real photo; this does not show equal accuracy. Right: released baseline.",
+     "x": 0.6,
+     "y": 6.9,
+     "w": 11.5,
+     "h": 0.45,
+     "size": 15,
+     "color": "526779",
+     "align": "c"
+    }
+   ],
+   "numbers": [],
+   "notes": "Here is one real photograph from outside 3DPW: three singers on a stage. On the left is the input. In the middle is my student, on the right the released baseline. Both find all three people. Both place a body with the hands on the hips over each singer. The baseline's bodies look slightly larger. This photo has no ground truth. So it only shows that the student works on a real photograph. It does not show that the student is as accurate as the baseline. For accuracy we need the numbers on the next slide."
+  },
+  {
+   "src": 12,
+   "part": "main",
+   "id": "results_table",
+   "changes": [
+    "Title 'Results (PVE/PA-pve)' -> 'Results: accuracy'.",
+    "Model names: 'Teacher (Final, ViT-L)' -> 'Teacher (ViT-L)' (run name removed); 'Original NAVER baseline' -> 'Released baseline'.",
+    "3DPW recall '99.0%' / '97.0%' -> '99%' / '97%', the rounding of thesis Table 5.1.",
+    "Rows made lower; message line and a fairness box added (different training data, baseline holdout value potentially in-sample, a lower PVE does not show a better architecture).",
+    "Speaker notes rewritten: 'improves PVE and joint accuracy over the original baseline' -> 'has a lower PVE and MPJPE than the released baseline', plus the fairness caveat."
+   ],
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Results: accuracy"
+    },
+    {
+     "op": "table_replace",
+     "shape": "Table 34",
+     "old": "Teacher (Final, ViT-L)",
+     "new": "Teacher (ViT-L)"
+    },
+    {
+     "op": "table_replace",
+     "shape": "Table 34",
+     "old": "Original NAVER baseline*",
+     "new": "Released baseline*"
+    },
+    {
+     "op": "table_replace",
+     "shape": "Table 34",
+     "old": "Original NAVER baseline",
+     "new": "Released baseline"
+    },
+    {
+     "op": "table_cell",
+     "shape": "Table 34",
+     "r": 4,
+     "c": 5,
+     "text": "99%"
+    },
+    {
+     "op": "table_cell",
+     "shape": "Table 34",
+     "r": 5,
+     "c": 5,
+     "text": "99%"
+    },
+    {
+     "op": "table_cell",
+     "shape": "Table 34",
+     "r": 6,
+     "c": 5,
+     "text": "97%"
+    },
+    {
+     "op": "table_rows",
+     "shape": "Table 34",
+     "h": 0.42
+    },
+    {
+     "op": "move",
+     "shape": "Table 34",
+     "x": 0.62,
+     "y": 2.95
+    }
+   ],
+   "elements": [
+    {
+     "t": "message",
+     "text": "The student is less accurate than the teacher; on 3DPW its PVE is below the baseline's"
+    },
+    {
+     "t": "caveat",
+     "x": 0.62,
+     "y": 6.05,
+     "w": 12.09,
+     "h": 1.0,
+     "text": "**Not a fair comparison of architectures.** My models were trained on converted 3DPW, the baseline was not. *Its holdout values are potentially in-sample. A lower PVE does not show a better architecture."
+    }
+   ],
+   "numbers": [
+    [
+     "73.7",
+     "macro:FinalPVE"
+    ],
+    [
+     "50.3",
+     "macro:FinalPAPVE"
+    ],
+    [
+     "77.9",
+     "macro:FinalMPJPE"
+    ],
+    [
+     "87.0",
+     "macro:FinalRecall"
+    ],
+    [
+     "119.6",
+     "macro:StudentPVE"
+    ],
+    [
+     "80.8",
+     "macro:StudentPAPVE"
+    ],
+    [
+     "127.2",
+     "macro:StudentMPJPE"
+    ],
+    [
+     "85.4",
+     "macro:StudentRecall"
+    ],
+    [
+     "60.3",
+     "macro:NAVERAnnyOne"
+    ],
+    [
+     "44.6",
+     "macro:NAVERPAAnnyOne"
+    ],
+    [
+     "63.3",
+     "numberfile:MethodNaverHoldoutMPJPE"
+    ],
+    [
+     "89.0",
+     "macro:NAVERRecallAnnyOne"
+    ],
+    [
+     "89.0",
+     "macro:FinalThreeDPW"
+    ],
+    [
+     "57.6",
+     "macro:FinalPAThreeDPW"
+    ],
+    [
+     "88.3",
+     "macro:FinalMPJPEThreeDPW"
+    ],
+    [
+     "99",
+     "macro:FinalRecallThreeDPW"
+    ],
+    [
+     "110.1",
+     "macro:StudentThreeDPW"
+    ],
+    [
+     "71.8",
+     "macro:StudentPAThreeDPW"
+    ],
+    [
+     "112.0",
+     "macro:StudentMPJPEThreeDPW"
+    ],
+    [
+     "126.9",
+     "macro:NAVERThreeDPW"
+    ],
+    [
+     "68.8",
+     "macro:NAVERPAThreeDPW"
+    ],
+    [
+     "129.4",
+     "macro:NAVERMPJPEThreeDPW"
+    ],
+    [
+     "97",
+     "macro:NAVERRecallThreeDPW"
+    ]
+   ],
+   "notes": "This is the main result. The teacher has the lowest errors on 3DPW: 89.0 millimetres PVE. The student reaches 110.1. The released baseline from NAVER reaches 126.9. So on 3DPW the student has a lower PVE and MPJPE than the released baseline, although its aligned surface error, PA-PVE, is slightly worse: 71.8 against 68.8. Its main advantage over the teacher is lower computational cost. I want to be clear about fairness. This is not a fair comparison of architectures. My models were trained on converted 3DPW labels, made by the same converter as the test labels. The baseline never saw them. On the synthetic holdout the bias goes the other way. The baseline was trained on the AnnyOne release, which contains my 100 holdout images. So its 60.3 may be in-sample. A lower PVE here does not show a better architecture."
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "thresholds",
+   "title": "Results: accuracy against cost",
+   "elements": [
+    {
+     "t": "message",
+     "text": "The student is 3.14 times smaller, but it misses every error threshold fixed before training"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 6.2,
+     "h": 4.15
+    },
+    {
+     "t": "chart",
+     "name": "cost",
+     "x": 0.7,
+     "y": 3.0,
+     "w": 6.0,
+     "h": 4.05,
+     "note": "chart drawn by build_defence.py (thesis Tables 5.1 and 5.2)"
+    },
+    {
+     "t": "table",
+     "x": 7.05,
+     "y": 2.95,
+     "w": 5.68,
+     "cols": [
+      2.5,
+      1.1,
+      1.3,
+      0.8
+     ],
+     "row_h": 0.45,
+     "size": 15,
+     "rows": [
+      [
+       "Student",
+       "Value",
+       "Threshold",
+       "Met?"
+      ],
+      [
+       "Holdout PVE (mm)",
+       "119.6",
+       "≤ 77.6",
+       "no"
+      ],
+      [
+       "Holdout MPJPE (mm)",
+       "127.2",
+       "≤ 82.0",
+       "no"
+      ],
+      [
+       "3DPW PVE (mm)",
+       "110.1",
+       "≤ 93.7",
+       "no"
+      ],
+      [
+       "3DPW MPJPE (mm)",
+       "112.0",
+       "≤ 92.9",
+       "no"
+      ],
+      [
+       "Params, FLOPs, time",
+       "lower",
+       "lower",
+       "yes"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": [
+      "Rule fixed before training: error at most the teacher's / 0.95, with lower cost.",
+      "Recall thresholds are met."
+     ],
+     "x": 7.05,
+     "y": 5.75,
+     "w": 5.68,
+     "h": 1.3,
+     "size": 17,
+     "color": "20374B"
+    }
+   ],
+   "numbers": [
+    [
+     "3.14",
+     "macro:ParamRatioStudent"
+    ],
+    [
+     "119.6",
+     "macro:StudentPVE"
+    ],
+    [
+     "77.6",
+     "macro:BarPVE"
+    ],
+    [
+     "127.2",
+     "macro:StudentMPJPE"
+    ],
+    [
+     "82.0",
+     "macro:BarMPJPE"
+    ],
+    [
+     "110.1",
+     "macro:StudentThreeDPW"
+    ],
+    [
+     "93.7",
+     "macro:BarThreeDPW"
+    ],
+    [
+     "112.0",
+     "macro:StudentMPJPEThreeDPW"
+    ],
+    [
+     "92.9",
+     "macro:BarMPJPEThreeDPW"
+    ],
+    [
+     "0.95",
+     "macro:MethodRuleFactor"
+    ],
+    [
+     "89.0",
+     "macro:FinalThreeDPW"
+    ],
+    [
+     "126.9",
+     "macro:NAVERThreeDPW"
+    ],
+    [
+     "318.38",
+     "macro:FinalParams"
+    ],
+    [
+     "101.38",
+     "macro:StudentParams"
+    ],
+    [
+     "380.94",
+     "macro:NAVERParams"
+    ]
+   ],
+   "notes": "Here is accuracy against cost. On the left, each point is one model: the number of parameters against the 3DPW error. Lower and further left is better. The student is much smaller, but its error is higher than the teacher's. The dotted line is the 95 percent retention threshold for 3DPW, 93.7 millimetres. The student is at 110.1, so it misses it. I fixed this rule before training: the student's error may be at most the teacher's error divided by 0.95, and it must be cheaper. The table shows that the student misses every error threshold, on both test sets. It meets only the recall and the cost thresholds. So I cannot say that the student keeps the teacher's accuracy. It is a smaller and faster model with a clear accuracy gap."
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "ablation",
+   "title": "Ablation: what the teacher contributes",
+   "elements": [
+    {
+     "t": "message",
+     "text": "Teacher heads help; the distillation losses add no measurable further effect"
+    },
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 12.13,
+     "cols": [
+      3.3,
+      1.5,
+      1.4,
+      1.35,
+      1.45,
+      1.45
+     ],
+     "row_h": 0.5,
+     "size": 16,
+     "highlight": [
+      4
+     ],
+     "rows": [
+      [
+       "ViT-B model",
+       "Distillation losses",
+       "Teacher heads",
+       "3DPW PVE",
+       "3DPW MPJPE",
+       "Holdout PVE"
+      ],
+      [
+       "Student (reported)",
+       "yes",
+       "yes",
+       "110.1",
+       "112.0",
+       "119.6"
+      ],
+      [
+       "Student, repeat run",
+       "yes",
+       "yes",
+       "110.1",
+       "111.5",
+       "117.1"
+      ],
+      [
+       "Student without distillation losses",
+       "no",
+       "yes",
+       "110.0",
+       "111.6",
+       "118.2"
+      ],
+      [
+       "ViT-B model without teacher",
+       "no",
+       "no",
+       "116.7",
+       "123.1",
+       "122.6"
+      ]
+     ]
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 5.65,
+     "w": 12.13,
+     "h": 1.42
+    },
+    {
+     "t": "text",
+     "text": [
+      "Without teacher: 3DPW PVE 6.6 mm higher than the repeat run. Without distillation losses: within the run-to-run difference.",
+      "One run per model; one loss weighting and one feature layer tested. Errors in mm."
+     ],
+     "x": 0.85,
+     "y": 5.75,
+     "w": 11.7,
+     "h": 1.25,
+     "size": 17,
+     "color": "20374B"
+    }
+   ],
+   "numbers": [
+    [
+     "110.1",
+     "macro:StudentThreeDPW"
+    ],
+    [
+     "112.0",
+     "macro:StudentMPJPEThreeDPW"
+    ],
+    [
+     "119.6",
+     "macro:StudentPVE"
+    ],
+    [
+     "111.5",
+     "macro:KDFourTPMPJPE"
+    ],
+    [
+     "117.1",
+     "macro:KDFourHold"
+    ],
+    [
+     "110.0",
+     "macro:AblNoKDTP"
+    ],
+    [
+     "111.6",
+     "macro:AblNoKDTPMPJPE"
+    ],
+    [
+     "118.2",
+     "macro:AblNoKDHold"
+    ],
+    [
+     "116.7",
+     "macro:AblNoTeachTP"
+    ],
+    [
+     "123.1",
+     "macro:AblNoTeachTPMPJPE"
+    ],
+    [
+     "122.6",
+     "macro:AblNoTeachHold"
+    ],
+    [
+     "6.6",
+     "macro:AblNoTeachDiffTP"
+    ]
+   ],
+   "notes": "This ablation separates the two ways the teacher reaches the student. All rows are ViT-B models with the same data and schedule. The first two rows are the student and a repeat run of the same setting. They show how much two identical runs differ. The third row keeps the copied teacher heads, but switches off both distillation losses. Its errors are the same as the student's, within the run-to-run difference. The last row has no teacher at all. It is 6.6 millimetres worse in 3DPW PVE and 11.6 in MPJPE. So the teacher clearly helps, but through the transferred heads. The distillation losses add no measurable further effect in this configuration. This is one run per model and one setting. It is not a statement about distillation in general."
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "sensitivity",
+   "title": "Sensitivity on validation data",
+   "elements": [
+    {
+     "t": "message",
+     "text": "Neither another temperature nor longer training closes the gap on real images"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 6.5,
+     "h": 4.15
+    },
+    {
+     "t": "chart",
+     "name": "temperature",
+     "x": 0.7,
+     "y": 3.0,
+     "w": 6.3,
+     "h": 3.65,
+     "note": "chart drawn by build_defence.py (thesis Table 5.5)"
+    },
+    {
+     "t": "text",
+     "text": "Last epoch of each run, 300 3DPW validation images",
+     "x": 0.7,
+     "y": 6.65,
+     "w": 6.3,
+     "h": 0.4,
+     "size": 14,
+     "color": "526779",
+     "align": "c"
+    },
+    {
+     "t": "text",
+     "text": "Training length",
+     "x": 7.4,
+     "y": 2.95,
+     "w": 5.33,
+     "h": 0.45,
+     "size": 20,
+     "bold": true,
+     "color": "087F8C"
+    },
+    {
+     "t": "table",
+     "x": 7.4,
+     "y": 3.45,
+     "w": 5.33,
+     "cols": [
+      2.6,
+      1.2,
+      1.2
+     ],
+     "row_h": 0.45,
+     "size": 15,
+     "rows": [
+      [
+       "",
+       "30 epochs",
+       "60 epochs"
+      ],
+      [
+       "3DPW validation PVE",
+       "87.7",
+       "86.0"
+      ],
+      [
+       "Holdout PVE (test)",
+       "119.6",
+       "107.7"
+      ],
+      [
+       "3DPW test PVE",
+       "110.1",
+       "110.9"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": [
+      "Five temperatures differ by 2.6 mm; two identical runs by 1.5 mm.",
+      "Longer training helps the synthetic holdout, not 3DPW. No setting was changed."
+     ],
+     "x": 7.4,
+     "y": 5.4,
+     "w": 5.33,
+     "h": 1.65,
+     "size": 17,
+     "color": "20374B"
+    }
+   ],
+   "numbers": [
+    [
+     "300",
+     "macro:DataValImagesPerEpoch"
+    ],
+    [
+     "87.7",
+     "macro:SelThirtyValPVE"
+    ],
+    [
+     "86.0",
+     "macro:SelSixtyValPVE"
+    ],
+    [
+     "119.6",
+     "macro:StudentPVE"
+    ],
+    [
+     "107.7",
+     "macro:StudentSixtyPVE"
+    ],
+    [
+     "110.1",
+     "macro:StudentThreeDPW"
+    ],
+    [
+     "110.9",
+     "macro:StudentSixtyThreeDPW"
+    ],
+    [
+     "2.6",
+     "macro:SwValSpread"
+    ],
+    [
+     "1.5",
+     "macro:AblRunDiffVal"
+    ],
+    [
+     "30",
+     "macro:StudentEpochs"
+    ],
+    [
+     "60",
+     "macro:StudentSixtyEpochs"
+    ],
+    [
+     "86.7",
+     "macro:SwOneVal"
+    ],
+    [
+     "87.7",
+     "macro:SwTwoVal"
+    ],
+    [
+     "86.2",
+     "macro:SwFourVal"
+    ],
+    [
+     "85.2",
+     "macro:SwEightVal"
+    ],
+    [
+     "85.5",
+     "macro:SwSixteenVal"
+    ]
+   ],
+   "notes": "Maybe the gap comes from my fixed settings. So I tested two of them, as sensitivity analyses, on the 3DPW validation images. On the left is the temperature of the feature loss. I trained five students with temperatures from 1 to 16. Their validation PVE differs by only 2.6 millimetres. Two runs with the same temperature, four, already differ by 1.5 millimetres. So the temperature does not matter much here. On the right is the training length. With 60 instead of 30 epochs, the synthetic holdout improves a lot, from 119.6 to 107.7. But on real 3DPW nothing changes: 110.1 against 110.9 on the test set. I did not change any setting after these runs. Choosing the 60-epoch model because of its holdout value would be selection on the test set."
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "crowd",
+   "title": "Several people per image",
+   "elements": [
+    {
+     "t": "message",
+     "text": "The teacher finds fewer people as the crowd grows"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 7.5,
+     "h": 4.15
+    },
+    {
+     "t": "chart",
+     "name": "recall",
+     "x": 0.7,
+     "y": 3.0,
+     "w": 7.3,
+     "h": 4.05,
+     "note": "chart drawn by build_defence.py (thesis Table 5.7)"
+    },
+    {
+     "t": "card",
+     "x": 8.35,
+     "y": 2.95,
+     "w": 4.38,
+     "h": 4.15,
+     "head": "Not tested",
+     "align": "l",
+     "body": [
+      "Occlusion, with 3D labels",
+      "Body accuracy in crowds",
+      "Crowd split for the student",
+      "",
+      "Relative Human validation; a person is found at IoU ≥ 0.3"
+     ]
+    }
+   ],
+   "numbers": [
+    [
+     "0.3",
+     "macro:MethodRHIoU"
+    ],
+    [
+     "76.2",
+     "macro:CrowdFinalOneRec"
+    ],
+    [
+     "78.5",
+     "macro:CrowdFinalTwoRec"
+    ],
+    [
+     "67.8",
+     "macro:CrowdFinalThreeFourRec"
+    ],
+    [
+     "56.6",
+     "macro:CrowdFinalFiveEightRec"
+    ],
+    [
+     "45.3",
+     "macro:CrowdFinalNinePlusRec"
+    ],
+    [
+     "21",
+     "macro:CrowdOneImages"
+    ],
+    [
+     "314",
+     "macro:CrowdTwoImages"
+    ],
+    [
+     "190",
+     "macro:CrowdThreeFourImages"
+    ],
+    [
+     "82",
+     "macro:CrowdFiveEightImages"
+    ],
+    [
+     "28",
+     "macro:CrowdNinePlusImages"
+    ]
+   ],
+   "notes": "The third research question is about crowds. AnnyOne and 3DPW have only a few people per image. So I used Relative Human, which has crowded real photographs. The chart shows the teacher's recall, split by the number of labelled people in the image. With two people, the teacher finds 78.5 percent. With five to eight people, 56.6 percent. With nine or more, only 45.3 percent. So recall falls steadily as the crowd grows. The single-person group has only 21 images, so I do not read much into it. What I did not test: occlusion with 3D labels, the body accuracy of the people found in crowds, and the crowd split for the student. In the submitted thesis, this is a teacher result only."
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "shape",
+   "title": "Body shape on real photographs",
+   "after_submission": true,
+   "elements": [
+    {
+     "t": "message",
+     "text": "The teacher reads age and gender better than the initial model, but not reliably"
+    },
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 6.0,
+     "cols": [
+      3.0,
+      1.5,
+      1.5
+     ],
+     "row_h": 0.5,
+     "size": 15,
+     "rows": [
+      [
+       "Relative Human",
+       "Initial model",
+       "Teacher"
+      ],
+      [
+       "Gender accuracy (%)",
+       "46.5",
+       "64.2"
+      ],
+      [
+       "Mean gender, men / women",
+       "0.535 / 0.551",
+       "0.551 / 0.861"
+      ],
+      [
+       "Child-vs-adult AUC",
+       "0.606",
+       "0.719"
+      ],
+      [
+       "Babies with child shape (%)",
+       "2.6",
+       "49.3"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": [
+      "Gender 0 = male, 1 = female; AUC 0.5 = chance.",
+      "Men still get mid-range gender values."
+     ],
+     "x": 0.6,
+     "y": 5.6,
+     "w": 6.0,
+     "h": 1.4,
+     "size": 17,
+     "color": "20374B"
+    },
+    {
+     "t": "tag",
+     "x": 6.85,
+     "y": 2.95,
+     "w": 5.88,
+     "h": 4.15,
+     "label": "Result obtained after submission",
+     "sub": "Student against teacher, same evaluation",
+     "cols": [
+      2.5,
+      1.5,
+      1.5
+     ],
+     "rows": [
+      [
+       "Relative Human",
+       "Student",
+       "Teacher"
+      ],
+      [
+       "Recall (%)",
+       "67.1",
+       "64.7"
+      ],
+      [
+       "Child-vs-adult AUC",
+       "0.678",
+       "0.719"
+      ],
+      [
+       "Gender accuracy (%)",
+       "45.6",
+       "64.2"
+      ],
+      [
+       "Gender, men / women",
+       "0.580 / 0.570",
+       "0.551 / 0.861"
+      ]
+     ],
+     "note": "Not in the submitted thesis; one run, matched people."
+    }
+   ],
+   "numbers": [
+    [
+     "46.5",
+     "macro:RHGenderBase"
+    ],
+    [
+     "64.2",
+     "macro:RHGenderFinal"
+    ],
+    [
+     "0.535",
+     "macro:RHMenGenderBase"
+    ],
+    [
+     "0.551",
+     "macro:RHWomenGenderBase"
+    ],
+    [
+     "0.861",
+     "macro:RHWomenGenderFinal"
+    ],
+    [
+     "0.606",
+     "macro:RHAUCBase"
+    ],
+    [
+     "0.719",
+     "macro:RHAUCFinal"
+    ],
+    [
+     "2.6",
+     "macro:RHBabiesBelowBase"
+    ],
+    [
+     "49.3",
+     "macro:RHBabiesBelowFinal"
+    ],
+    [
+     "0.5",
+     "thesis"
+    ],
+    [
+     "64.7",
+     "macro:RHRecallFinal"
+    ],
+    [
+     "67.1",
+     "file:docs/thesis/data/CLUSTER_ANSWERS.md"
+    ],
+    [
+     "0.678",
+     "file:docs/thesis/data/rh_summary_student.txt"
+    ],
+    [
+     "45.6",
+     "file:docs/thesis/data/CLUSTER_ANSWERS.md"
+    ],
+    [
+     "0.580",
+     "file:docs/thesis/data/rh_summary_student.txt"
+    ],
+    [
+     "0.570",
+     "file:docs/thesis/data/rh_summary_student.txt"
+    ]
+   ],
+   "notes": "Anny can describe children, but can the network recognise them in real photographs? On Relative Human, the teacher is better than the initial model. Gender accuracy rises from 46.5 to 64.2 percent. The child-versus-adult AUC rises from 0.606 to 0.719. Half of the babies now get a child-shaped body. But this is not reliable. Men still get a gender value of about 0.55, in the middle. A likely reason is that the synthetic training labels contain no fully male body. The box on the right is a result I obtained after I submitted the thesis, so it is not in the thesis. I evaluated the student in the same way. The student finds people slightly more often than the teacher. But it separates children less well, and its predicted gender does not separate men from women. So the teacher's shape gains do not transfer to the student."
+  },
+  {
+   "src": 18,
+   "part": "main",
+   "id": "video",
+   "changes": [
+    "Video made smaller; two small tables added below it: speed (model inference against per-frame time with preprocessing) and smoothness (raw against filtered), with the statement that nothing is end-to-end and no real-time claim is made.",
+    "Notes: typo 'We it reduce the sudden size changes.' -> 'It reduces the sudden size changes.'; one paragraph on speed and the missing real-time claim added.",
+    "Title shortened to 'Video: temporal filtering' (the old title did not fit its box or repeated on three slides)."
+   ],
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Video: temporal filtering",
+     "bold": false
+    },
+    {
+     "op": "move",
+     "shape": "comparison",
+     "x": 1.0,
+     "y": 2.9,
+     "w": 11.33,
+     "h": 2.48
+    }
+   ],
+   "elements": [
+    {
+     "t": "text",
+     "text": "Model inference only, not end-to-end: no real-time claim. Smoothness is not accuracy.",
+     "x": 0.6,
+     "y": 5.42,
+     "w": 12.13,
+     "h": 0.42,
+     "size": 16,
+     "bold": true,
+     "color": "087F8C",
+     "align": "c"
+    },
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 5.9,
+     "w": 6.9,
+     "cols": [
+      2.3,
+      1.9,
+      2.7
+     ],
+     "row_h": 0.29,
+     "size": 14,
+     "tight": true,
+     "rows": [
+      [
+       "One NVIDIA A40",
+       "Inference FPS",
+       "With preprocessing FPS"
+      ],
+      [
+       "Student, raw",
+       "18.3",
+       "15.4"
+      ],
+      [
+       "Student, aligned",
+       "12.9",
+       "11.4"
+      ],
+      [
+       "Released baseline",
+       "8.5",
+       "7.8"
+      ]
+     ]
+    },
+    {
+     "t": "table",
+     "x": 7.75,
+     "y": 5.9,
+     "w": 4.98,
+     "cols": [
+      2.6,
+      1.1,
+      1.2
+     ],
+     "row_h": 0.29,
+     "size": 14,
+     "tight": true,
+     "rows": [
+      [
+       "Smoothness",
+       "Raw",
+       "Filtered"
+      ],
+      [
+       "Joint acceleration (m/s²)",
+       "38.0",
+       "10.5"
+      ],
+      [
+       "Head-anchor speed (m/s)",
+       "1.69",
+       "0.63"
+      ],
+      [
+       "Gender spread (sd)",
+       "0.058",
+       "0.024"
+      ]
+     ]
+    }
+   ],
+   "numbers": [
+    [
+     "356",
+     "macro:VideoFrames"
+    ],
+    [
+     "354",
+     "macro:VideoBaselineMatched"
+    ],
+    [
+     "18.3",
+     "macro:VideoStudentRawFPS"
+    ],
+    [
+     "15.4",
+     "macro:VideoStudentPipeFPS"
+    ],
+    [
+     "12.9",
+     "macro:VideoStudentAlignedFPS"
+    ],
+    [
+     "11.4",
+     "macro:VideoAlignedPipeFPS"
+    ],
+    [
+     "8.5",
+     "macro:VideoNAVERFPS"
+    ],
+    [
+     "7.8",
+     "macro:VideoNAVERPipeFPS"
+    ],
+    [
+     "38.0",
+     "macro:VideoAccelRaw"
+    ],
+    [
+     "10.5",
+     "macro:VideoAccelTemporal"
+    ],
+    [
+     "1.69",
+     "macro:VideoRootSpeedRaw"
+    ],
+    [
+     "0.63",
+     "macro:VideoRootSpeedTemporal"
+    ],
+    [
+     "0.058",
+     "macro:VideoGenderStdRaw"
+    ],
+    [
+     "0.024",
+     "macro:VideoGenderStdTemporal"
+    ]
+   ],
+   "notes_edits": [
+    [
+     "We it reduce the sudden size changes.",
+     "It reduces the sudden size changes."
+    ],
+    [
+     "The baseline panel lets us visually compare both models on the same frames.",
+     "The baseline panel lets us visually compare both models on the same frames.\nThe tables give the numbers. The filter lowers the joint acceleration from 38.0 to 10.5. This is smoothness, not accuracy: the clip has no ground truth. For speed, model inference runs at 18.3 frames per second for the student and 8.5 for the baseline, on one A40. The landmark pass and video input and output were not timed, so I make no real-time claim."
+    ]
+   ]
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "limits",
+   "title": "Limitations",
+   "elements": [
+    {
+     "t": "message",
+     "text": "The evidence is limited by small test data, single runs and the lack of a fair baseline"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 3.0,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Small synthetic test set",
+     "body": "100 images, no children; also the training monitor"
+    },
+    {
+     "t": "card",
+     "x": 4.72,
+     "y": 3.0,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Converted 3DPW labels",
+     "body": "not measured; not comparable with published results"
+    },
+    {
+     "t": "card",
+     "x": 8.85,
+     "y": 3.0,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "No fair baseline",
+     "body": "no baseline trained on the same data"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 5.12,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Single runs",
+     "body": "the ablation tests one configuration"
+    },
+    {
+     "t": "card",
+     "x": 4.72,
+     "y": 5.12,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Teacher-only analyses",
+     "body": "shape and crowd recall on real photos, in the thesis"
+    },
+    {
+     "t": "card",
+     "x": 8.85,
+     "y": 5.12,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Depth and video",
+     "body": "depth compressed; one clip; no real-time claim"
+    }
+   ],
+   "numbers": [
+    [
+     "100",
+     "macro:DataHoldoutImages"
+    ]
+   ],
+   "notes": "These are the limitations, from my own thesis. First, the synthetic test set is small: 100 images, no children, and the same images were also used to monitor training. Second, the 3DPW labels are converted, not measured. They are fine for comparing my models, but not with published numbers. Third, no baseline was trained on the same data, so I cannot compare architectures fairly. Fourth, every model was trained once, and the ablation tests only one configuration. Fifth, in the submitted thesis, body shape and crowd recall on real photographs were measured for the teacher only. Sixth, the predicted depth is compressed: the teacher's depth grows by only about 0.42 metres per metre of true depth. And the video result is one clip, without a real-time claim."
+  },
+  {
+   "src": 19,
+   "part": "main",
+   "id": "conclusion",
+   "changes": [
+    "Content replaced: the old paragraph ('Multi-HMR reconstructs multiple complete human bodies ... a smaller distilled student ...') is replaced by the four research questions with a one-line answer each and one line of future work.",
+    "Speaker notes added (the slide had none)."
+   ],
+   "ops": [
+    {
+     "op": "delete",
+     "shape": "Content Placeholder 2"
+    }
+   ],
+   "elements": [
+    {
+     "t": "answer",
+     "y": 2.6,
+     "num": "1",
+     "head": "Real-image labels",
+     "text": "Conversion works (14.1 mm median joint gap); 8 shape values stay constant.",
+     "h": 0.9
+    },
+    {
+     "t": "answer",
+     "y": 3.58,
+     "num": "2",
+     "head": "Compact model",
+     "text": "3.14× fewer parameters, 2.10× faster; misses the 95 % thresholds; the teacher helps through its heads.",
+     "h": 0.9
+    },
+    {
+     "t": "answer",
+     "y": 4.56,
+     "num": "3",
+     "head": "Several people",
+     "text": "Teacher recall falls from 78.5 % (two people) to 45.3 % (nine or more).",
+     "h": 0.9
+    },
+    {
+     "t": "answer",
+     "y": 5.54,
+     "num": "4",
+     "head": "Video",
+     "text": "Filter and alignment steady the output; no ground truth, no real-time claim.",
+     "h": 0.9
+    },
+    {
+     "t": "text",
+     "text": "Next experiment: the released baseline fine-tuned on the same converted data.",
+     "x": 0.6,
+     "y": 6.6,
+     "w": 11.4,
+     "h": 0.5,
+     "size": 18,
+     "bold": true,
+     "color": "087F8C",
+     "align": "c"
+    }
+   ],
+   "numbers": [
+    [
+     "14.1",
+     "macro:DataCheckJointsNew"
+    ],
+    [
+     "8",
+     "macro:DataConstantCount"
+    ],
+    [
+     "3.14",
+     "macro:ParamRatioStudent"
+    ],
+    [
+     "2.10",
+     "macro:SpeedRatioStudent"
+    ],
+    [
+     "95",
+     "macro:BgNinetyFive"
+    ],
+    [
+     "78.5",
+     "macro:CrowdFinalTwoRec"
+    ],
+    [
+     "45.3",
+     "macro:CrowdFinalNinePlusRec"
+    ]
+   ],
+   "notes": "To conclude, here are short answers to my four questions. One: converting 3DPW to Anny works. The joints are close to 3DPW, but eight shape values stay constant, so the labels cannot teach age or weight. Two: the student is 3.14 times smaller and 2.10 times faster, but it misses the 95 percent retention thresholds. The teacher helps it through the copied heads; the distillation losses added no measurable further effect in my setting. Three: the teacher's recall falls as crowds grow, from 78.5 to 45.3 percent. Four: on video, the filter and the alignment make the output steadier, but without ground truth and without a real-time claim. The next experiment I would run is a fair baseline: the released model fine-tuned on the same converted data. Thank you. I am happy to answer your questions."
+  },
+  {
+   "new": true,
+   "part": "divider",
+   "id": "backup",
+   "title": "Backup",
+   "layout": "title",
+   "elements": [
+    {
+     "t": "text",
+     "text": "Details for questions",
+     "x": 1.67,
+     "y": 5.0,
+     "w": 10.0,
+     "h": 0.6,
+     "size": 24,
+     "color": "20374B",
+     "align": "c"
+    }
+   ],
+   "numbers": [],
+   "notes": "Backup slides follow. I show them only if a question needs them."
+  },
+  {
+   "src": 4,
+   "part": "backup",
+   "id": "kd_kinds",
+   "changes": [
+    "Moved to backup. Notes: stray '(Yes)' removed."
+   ],
+   "numbers": [
+    [
+     "4",
+     "small"
+    ]
+   ],
+   "notes_edits": [
+    [
+     "(Yes)\n",
+     ""
+    ]
+   ]
+  },
+  {
+   "src": 6,
+   "part": "backup",
+   "id": "student_training",
+   "changes": [
+    "Moved to backup (the freeze is explained on the student-teacher slide)."
+   ],
+   "numbers": [
+    [
+     "30",
+     "macro:StudentEpochs"
+    ],
+    [
+     "1,000",
+     "macro:MethodStudentIters"
+    ],
+    [
+     "70",
+     "macro:DataMixAnnyOne"
+    ],
+    [
+     "30",
+     "macro:DataMixThreeDPW"
+    ],
+    [
+     "12",
+     "macro:MethodStudentLRDecay"
+    ]
+   ],
+   "notes_keep": true
+  },
+  {
+   "src": 8,
+   "part": "backup",
+   "id": "loss_equations",
+   "changes": [
+    "Moved to backup (one loss slide stays in the main part). Notes: 'Your code also supports' -> 'The code also supports'."
+   ],
+   "numbers": [],
+   "notes_edits": [
+    [
+     "Your code also supports",
+     "The code also supports"
+    ]
+   ]
+  },
+  {
+   "src": 9,
+   "part": "backup",
+   "id": "inference",
+   "changes": [
+    "Moved to backup."
+   ],
+   "numbers": [
+    [
+     "163",
+     "macro:BgAnnyBones"
+    ],
+    [
+     "11",
+     "macro:BgAnnyPhenotypes"
+    ]
+   ],
+   "notes_keep": true
+  },
+  {
+   "src": 16,
+   "part": "backup",
+   "id": "virtual_joints",
+   "changes": [
+    "Moved to backup.",
+    "Title shortened to 'Conversion: virtual joints' (the old title did not fit its box or repeated on three slides)."
+   ],
+   "numbers": [],
+   "notes_keep": true,
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Conversion: virtual joints"
+    }
+   ]
+  },
+  {
+   "src": 13,
+   "part": "backup",
+   "id": "cost_full",
+   "changes": [
+    "Moved to backup as the full cost table (the main part shows cost on the student-teacher slide and the accuracy-against-cost slide).",
+    "Title 'Results' -> 'Results: model cost'.",
+    "'Original baseline (NAVER Anny)' -> 'Released baseline'; compute 'Not measured*' -> '≥ 1,917.2 GFLOPs*' with the footnote '*Backbone only', as in thesis Table 5.2.",
+    "'Student compared with teacher' -> '... (L40S, same job)'. 'Student vs original baseline: 3.76x fewer parameters; speedup not measured.' -> '*Backbone only. Vs released baseline: 3.76x fewer parameters; 2.16x faster on video (A40).' (the only speed comparison with the baseline in the thesis).",
+    "Speaker notes added (the slide had none)."
+   ],
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Results: model cost"
+    },
+    {
+     "op": "table_cell",
+     "shape": "Table 8",
+     "r": 1,
+     "c": 0,
+     "text": "Released baseline"
+    },
+    {
+     "op": "table_replace",
+     "shape": "Table 8",
+     "old": "Not measured*",
+     "new": "≥ 1,917.2 GFLOPs*"
+    },
+    {
+     "op": "replace",
+     "shape": "TextBox 9",
+     "old": "Student compared with teacher",
+     "new": "Student compared with teacher (L40S, same job)"
+    },
+    {
+     "op": "set_text",
+     "shape": "TextBox 16",
+     "text": "*Backbone only. Vs released baseline: 3.76× fewer parameters; 2.16× faster on video (A40)."
+    }
+   ],
+   "numbers": [
+    [
+     "380.94",
+     "macro:NAVERParams"
+    ],
+    [
+     "1,917.2",
+     "macro:NAVERBackboneGFLOPs"
+    ],
+    [
+     "318.38",
+     "macro:FinalParams"
+    ],
+    [
+     "1,927.4",
+     "macro:FinalGFLOPs"
+    ],
+    [
+     "59.7",
+     "macro:TeacherMsLFortyS"
+    ],
+    [
+     "101.38",
+     "macro:StudentParams"
+    ],
+    [
+     "603.3",
+     "macro:StudentGFLOPs"
+    ],
+    [
+     "28.5",
+     "macro:StudentMsLFortyS"
+    ],
+    [
+     "3.14",
+     "macro:ParamRatioStudent"
+    ],
+    [
+     "3.19",
+     "macro:FlopRatioStudent"
+    ],
+    [
+     "2.10",
+     "macro:SpeedRatioStudent"
+    ],
+    [
+     "3.76",
+     "macro:ParamRatioStudentNAVER"
+    ],
+    [
+     "2.16",
+     "macro:VideoSpeedRatioNAVER"
+    ]
+   ],
+   "notes": "This is the full cost table, for a 672-pixel image, batch size one and one person. The student and the teacher were timed in the same job on one L40S GPU. The student has 3.14 times fewer parameters, 3.19 times fewer FLOPs, and is 2.10 times faster. The released baseline was not timed in that benchmark, and its FLOPs count only the backbone, so its total is higher. The only speed comparison with the baseline is the walking video on one A40: there the student's model inference was 2.16 times faster. Please compare times only within one GPU."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_depth",
+   "title": "Backup: depth placement",
+   "elements": [
+    {
+     "t": "message",
+     "text": "Targets built at the pelvis placed every body too far away"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 5.7,
+     "h": 4.15
+    },
+    {
+     "t": "chart",
+     "name": "depth",
+     "x": 0.7,
+     "y": 3.0,
+     "w": 5.5,
+     "h": 4.05,
+     "note": "chart drawn by build_defence.py (docs/thesis/data/holdout_per_person_*.csv)"
+    },
+    {
+     "t": "text",
+     "text": "The mesh hangs from the head joint, but the targets were at the pelvis. PVE aligns the pelvises, so it could not see this.",
+     "x": 6.6,
+     "y": 2.95,
+     "w": 6.13,
+     "h": 1.2,
+     "size": 17,
+     "color": "20374B"
+    },
+    {
+     "t": "table",
+     "x": 6.6,
+     "y": 4.2,
+     "w": 6.13,
+     "cols": [
+      2.5,
+      1.9,
+      1.9
+     ],
+     "row_h": 0.45,
+     "size": 15,
+     "rows": [
+      [
+       "AnnyOne holdout",
+       "Pelvis targets",
+       "Head targets"
+      ],
+      [
+       "Root error (m)",
+       "1.11–1.44",
+       "0.53–0.73"
+      ],
+      [
+       "Drawn size (1 = right)",
+       "0.59–0.66",
+       "0.78–0.87"
+      ],
+      [
+       "Head 2D error (px)",
+       "58.1–64.0",
+       "7.2–9.6"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": "Ranges over the pilot runs. The slope stays far from 1: the teacher still places 94.4 % of people too far.",
+     "x": 6.6,
+     "y": 6.1,
+     "w": 6.13,
+     "h": 0.95,
+     "size": 15,
+     "color": "526779"
+    }
+   ],
+   "numbers": [
+    [
+     "1.11",
+     "macro:DiagRootErrCtrlLow"
+    ],
+    [
+     "1.44",
+     "macro:DiagRootErrCtrlHigh"
+    ],
+    [
+     "0.53",
+     "macro:DiagRootErrFixLow"
+    ],
+    [
+     "0.73",
+     "macro:DiagRootErrFixHigh"
+    ],
+    [
+     "0.59",
+     "macro:DiagSizeCtrlLow"
+    ],
+    [
+     "0.66",
+     "macro:DiagSizeCtrlHigh"
+    ],
+    [
+     "0.78",
+     "macro:DiagSizeFixLow"
+    ],
+    [
+     "0.87",
+     "macro:DiagSizeFixHigh"
+    ],
+    [
+     "58.1",
+     "macro:DiagHeadPxCtrlLow"
+    ],
+    [
+     "64.0",
+     "macro:DiagHeadPxCtrlHigh"
+    ],
+    [
+     "7.2",
+     "macro:DiagHeadPxFixLow"
+    ],
+    [
+     "9.6",
+     "macro:DiagHeadPxFixHigh"
+    ],
+    [
+     "94.4",
+     "macro:FinalTooFarPct"
+    ],
+    [
+     "0.33",
+     "macro:BaseSlope"
+    ],
+    [
+     "0.42",
+     "macro:FinalSlope"
+    ]
+   ],
+   "notes": "How did I find the depth fault? The initial model placed all 222 holdout people too far from the camera. PVE did not show it, because PVE puts the pelvises together first. I checked the labels, the body model and the gradients: all were correct. Then I found the cause. The code hangs the mesh from the head joint, but the training targets were built at the pelvis. In short pilots, head targets reduced the root error from about 1.1 to 1.4 metres down to 0.5 to 0.7 metres, and the head error in the image from about 60 to under 10 pixels. The chart shows the remaining problem. The slope of predicted against true depth rises only from 0.33 to 0.42. So near people are still placed too far. I do not know the cause of this."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_neck",
+   "title": "Backup: neck and bone correction",
+   "elements": [
+    {
+     "t": "message",
+     "text": "Two half-turned bones made the neck thin; one fixed rotation each corrects it"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 6.6,
+     "h": 3.0
+    },
+    {
+     "t": "image",
+     "key": "neck",
+     "x": 0.7,
+     "y": 3.02,
+     "w": 6.4,
+     "h": 2.86,
+     "note": "thesis Figure 4.4 (neck chain), cropped from the PDF"
+    },
+    {
+     "t": "text",
+     "text": "Found by checking every neck bone separately; group means hid it. The origin of the flip is unknown.",
+     "x": 0.6,
+     "y": 6.1,
+     "w": 6.6,
+     "h": 0.95,
+     "size": 17,
+     "color": "20374B"
+    },
+    {
+     "t": "table",
+     "x": 7.45,
+     "y": 2.95,
+     "w": 5.28,
+     "cols": [
+      1.9,
+      1.1,
+      1.3,
+      1.0
+     ],
+     "row_h": 0.55,
+     "size": 14,
+     "rows": [
+      [
+       "AnnyOne holdout",
+       "Initial model",
+       "Corrected, untrained",
+       "Teacher"
+      ],
+      [
+       "neck02 error (deg)",
+       "175.6",
+       "4.5",
+       "4.8"
+      ],
+      [
+       "Neck girth (1 = right)",
+       "0.461",
+       "1.004",
+       "0.996"
+      ],
+      [
+       "Head direction (deg)",
+       "12.0",
+       "19.1",
+       "13.1"
+      ],
+      [
+       "Fingers (deg)",
+       "17.3",
+       "8.2",
+       "8.3"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": "Constants estimated on 200 training images, never on evaluation images. Fine-tuning brings the head direction back.",
+     "x": 7.45,
+     "y": 5.85,
+     "w": 5.28,
+     "h": 1.2,
+     "size": 15,
+     "color": "526779"
+    }
+   ],
+   "numbers": [
+    [
+     "175.6",
+     "macro:DiagDumpNeckTwo"
+    ],
+    [
+     "4.5",
+     "macro:DiagNeckTwoNoTrain"
+    ],
+    [
+     "4.8",
+     "macro:FinalNeckTwo"
+    ],
+    [
+     "0.461",
+     "macro:BaseGirth"
+    ],
+    [
+     "1.004",
+     "macro:DiagGirthNoTrain"
+    ],
+    [
+     "0.996",
+     "macro:FinalGirth"
+    ],
+    [
+     "12.0",
+     "macro:BaseHeadDir"
+    ],
+    [
+     "19.1",
+     "macro:NoTrainHeadDir"
+    ],
+    [
+     "13.1",
+     "macro:FinalHeadDir"
+    ],
+    [
+     "17.3",
+     "macro:BaseFingers"
+    ],
+    [
+     "8.2",
+     "macro:NoTrainFingers"
+    ],
+    [
+     "8.3",
+     "macro:FinalFingers"
+    ],
+    [
+     "200",
+     "macro:MethodBoneFixImages"
+    ]
+   ],
+   "notes": "The second failure was a very thin neck. Average bone errors did not show where the problem was. So I printed the error of every neck bone. neck02 was off by 175.6 degrees, about a half turn, and the head bone too. The two half turns cancel, so the head points the right way, but the skin between them is twisted thin. The girth was only 0.46 of the true value. I tested several causes: the rig, the loss, the training settings. None explained it. So I correct the output with one constant rotation per bone, estimated on 200 training images. Without training, the neck is fixed, but the head direction gets worse. After fine-tuning with the correction, the teacher keeps the fixed neck and the head direction recovers."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_curves",
+   "title": "Backup: training curves",
+   "elements": [
+    {
+     "t": "message",
+     "text": "The synthetic monitor still falls, while 3DPW validation is flat"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 12.13,
+     "h": 3.3
+    },
+    {
+     "t": "chart",
+     "name": "curves",
+     "x": 0.7,
+     "y": 3.0,
+     "w": 11.9,
+     "h": 3.2,
+     "note": "chart drawn by build_defence.py (docs/thesis/data/loss_curves_student_e30.csv, _e60.csv)"
+    },
+    {
+     "t": "text",
+     "text": "Last 20 % of the epochs: holdout PVE −1.21 and −0.38 % per epoch; 3DPW validation −0.06 and +0.06 % per epoch. The holdout rises when the copied heads are unfrozen.",
+     "x": 0.6,
+     "y": 6.35,
+     "w": 12.13,
+     "h": 0.75,
+     "size": 16,
+     "color": "20374B"
+    }
+   ],
+   "numbers": [
+    [
+     "20",
+     "thesis"
+    ],
+    [
+     "1.21",
+     "macro:LossThirtyHoldSlope"
+    ],
+    [
+     "0.38",
+     "macro:LossSixtyHoldSlope"
+    ],
+    [
+     "0.06",
+     "macro:LossThirtyValSlope"
+    ]
+   ],
+   "notes": "These are the PVE values measured every five epochs during training, for the 30-epoch student and the 60-epoch student. The blue line is the synthetic holdout. It is still falling at the end of both runs. The orange line is the 3DPW validation set. It is flat over the last part of training. So longer training helps on synthetic images but not on real images. The holdout rises between epochs 5 and 10, when the copied heads are unfrozen. Note that the holdout here is a monitor, not a validation set."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_temptest",
+   "title": "Backup: temperature, test set",
+   "elements": [
+    {
+     "t": "message",
+     "text": "On the test set, no temperature brings the student close to the thresholds"
+    },
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 12.13,
+     "cols": [
+      2.4,
+      1.3,
+      1.4,
+      1.3,
+      1.3,
+      1.4
+     ],
+     "row_h": 0.38,
+     "size": 15,
+     "rows": [
+      [
+       "Temperature T",
+       "Holdout PVE",
+       "Holdout MPJPE",
+       "Holdout recall",
+       "3DPW PVE",
+       "3DPW MPJPE"
+      ],
+      [
+       "1",
+       "116.0",
+       "123.1",
+       "85.0",
+       "109.9",
+       "111.6"
+      ],
+      [
+       "2",
+       "116.7",
+       "124.1",
+       "85.0",
+       "106.8",
+       "108.0"
+      ],
+      [
+       "4 (repeat run)",
+       "117.1",
+       "124.2",
+       "85.8",
+       "110.1",
+       "111.5"
+      ],
+      [
+       "8",
+       "117.1",
+       "124.8",
+       "82.5",
+       "107.1",
+       "108.4"
+      ],
+      [
+       "16",
+       "–",
+       "–",
+       "–",
+       "–",
+       "–"
+      ],
+      [
+       "4 (reported)",
+       "119.6",
+       "127.2",
+       "85.4",
+       "110.1",
+       "112.0"
+      ],
+      [
+       "Teacher",
+       "73.7",
+       "77.9",
+       "87.0",
+       "89.0",
+       "88.3"
+      ],
+      [
+       "95 % threshold",
+       "≤ 77.6",
+       "≤ 82.0",
+       "≥ 82.7",
+       "≤ 93.7",
+       "≤ 92.9"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": "Secondary view, not used to choose T. T = 16 has no test evaluation (network time-out after training).",
+     "x": 0.6,
+     "y": 6.62,
+     "w": 12.13,
+     "h": 0.45,
+     "size": 16,
+     "color": "526779"
+    }
+   ],
+   "numbers": [
+    [
+     "116.0",
+     "macro:KDOneHold"
+    ],
+    [
+     "123.1",
+     "macro:KDOneHoldMPJPE"
+    ],
+    [
+     "85.0",
+     "macro:KDOneHoldRec"
+    ],
+    [
+     "109.9",
+     "macro:KDOneTP"
+    ],
+    [
+     "111.6",
+     "macro:KDOneTPMPJPE"
+    ],
+    [
+     "116.7",
+     "macro:KDTwoHold"
+    ],
+    [
+     "124.1",
+     "macro:KDTwoHoldMPJPE"
+    ],
+    [
+     "106.8",
+     "macro:KDTwoTP"
+    ],
+    [
+     "108.0",
+     "macro:KDTwoTPMPJPE"
+    ],
+    [
+     "117.1",
+     "macro:KDFourHold"
+    ],
+    [
+     "124.2",
+     "macro:KDFourHoldMPJPE"
+    ],
+    [
+     "85.8",
+     "macro:KDFourHoldRec"
+    ],
+    [
+     "110.1",
+     "macro:KDFourTP"
+    ],
+    [
+     "111.5",
+     "macro:KDFourTPMPJPE"
+    ],
+    [
+     "124.8",
+     "macro:KDEightHoldMPJPE"
+    ],
+    [
+     "82.5",
+     "macro:KDEightHoldRec"
+    ],
+    [
+     "107.1",
+     "macro:KDEightTP"
+    ],
+    [
+     "108.4",
+     "macro:KDEightTPMPJPE"
+    ],
+    [
+     "16",
+     "macro:KDSweepMaxT"
+    ],
+    [
+     "119.6",
+     "macro:StudentPVE"
+    ],
+    [
+     "127.2",
+     "macro:StudentMPJPE"
+    ],
+    [
+     "85.4",
+     "macro:StudentRecall"
+    ],
+    [
+     "112.0",
+     "macro:StudentMPJPEThreeDPW"
+    ],
+    [
+     "73.7",
+     "macro:FinalPVE"
+    ],
+    [
+     "77.9",
+     "macro:FinalMPJPE"
+    ],
+    [
+     "87.0",
+     "macro:FinalRecall"
+    ],
+    [
+     "89.0",
+     "macro:FinalThreeDPW"
+    ],
+    [
+     "88.3",
+     "macro:FinalMPJPEThreeDPW"
+    ],
+    [
+     "95",
+     "macro:BgNinetyFive"
+    ],
+    [
+     "77.6",
+     "macro:BarPVE"
+    ],
+    [
+     "82.0",
+     "macro:BarMPJPE"
+    ],
+    [
+     "82.7",
+     "macro:ResBarRecall"
+    ],
+    [
+     "93.7",
+     "macro:BarThreeDPW"
+    ],
+    [
+     "92.9",
+     "macro:BarMPJPEThreeDPW"
+    ]
+   ],
+   "notes": "This table gives the test-set values of the temperature runs, for completeness. I did not use them to choose the temperature. Over temperatures 1 to 8, the holdout PVE moves by about one millimetre, less than the difference between the two runs with temperature four. On 3DPW it moves by about three millimetres. No temperature comes close to the thresholds in the last row. At temperature eight the holdout recall also falls just below its threshold. The run with temperature 16 finished training, but its test evaluation failed for a technical reason."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_pheno",
+   "title": "Backup: shape on synthetic images",
+   "elements": [
+    {
+     "t": "message",
+     "text": "On synthetic images the teacher follows weight well and muscle poorly"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 7.2,
+     "h": 4.15
+    },
+    {
+     "t": "chart",
+     "name": "pheno",
+     "x": 0.7,
+     "y": 3.0,
+     "w": 7.0,
+     "h": 4.05,
+     "note": "chart drawn by build_defence.py (thesis Table H.3)",
+     "data": [
+      [
+       "weight",
+       0.77
+      ],
+      [
+       "gender",
+       0.73
+      ],
+      [
+       "cup size",
+       0.69
+      ],
+      [
+       "proportions",
+       0.67
+      ],
+      [
+       "Asian",
+       0.62
+      ],
+      [
+       "height",
+       0.48
+      ],
+      [
+       "firmness",
+       0.46
+      ],
+      [
+       "Caucasian",
+       0.46
+      ],
+      [
+       "age",
+       0.31
+      ],
+      [
+       "African",
+       0.3
+      ],
+      [
+       "muscle",
+       0.27
+      ]
+     ]
+    },
+    {
+     "t": "card",
+     "x": 8.05,
+     "y": 2.95,
+     "w": 4.68,
+     "h": 4.15,
+     "align": "l",
+     "size": 17,
+     "body": [
+      "AnnyOne holdout, 214 matched people.",
+      "Every slope of prediction on label is below 1 (largest 0.61): predictions shrink towards the middle.",
+      "Muscle fell from 0.41 in the initial model, likely because the converter fixes muscle for every 3DPW person (not tested)."
+     ]
+    }
+   ],
+   "numbers": [
+    [
+     "214",
+     "macro:PhenoNFinal"
+    ],
+    [
+     "0.61",
+     "macro:PhenoSlopeMaxFinal"
+    ],
+    [
+     "0.41",
+     "macro:PhenoRBaseMuscle"
+    ],
+    [
+     "0.77",
+     "macro:PhenoRFinalWeight"
+    ],
+    [
+     "0.73",
+     "macro:PhenoRFinalGender"
+    ],
+    [
+     "0.69",
+     "macro:PhenoRFinalCupsize"
+    ],
+    [
+     "0.67",
+     "macro:PhenoRFinalProportions"
+    ],
+    [
+     "0.62",
+     "macro:PhenoRFinalAsian"
+    ],
+    [
+     "0.48",
+     "macro:PhenoRFinalHeight"
+    ],
+    [
+     "0.46",
+     "macro:PhenoRFinalFirmness"
+    ],
+    [
+     "0.46",
+     "macro:PhenoRFinalCaucasian"
+    ],
+    [
+     "0.31",
+     "macro:PhenoRFinalAge"
+    ],
+    [
+     "0.30",
+     "macro:PhenoRFinalAfrican"
+    ],
+    [
+     "0.27",
+     "macro:PhenoRFinalMuscle"
+    ]
+   ],
+   "notes": "This chart shows how well the teacher's predicted shape values follow the labels on the synthetic holdout. Weight, gender and cup size follow best. Age and muscle follow worst. All slopes are below one, so predictions are pulled towards the middle. On synthetic images the shape head can express shape. On real photographs the bodies vary much less. Part of the cause is the gap between synthetic and real images, because the initial model shows part of this narrow spread too."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_labels",
+   "title": "Backup: label-set history",
+   "elements": [
+    {
+     "t": "message",
+     "text": "An independent check found three label defects; a re-fit removed them"
+    },
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 12.13,
+     "cols": [
+      4.4,
+      2.6,
+      2.6
+     ],
+     "row_h": 0.46,
+     "size": 16,
+     "rows": [
+      [
+       "Converted 3DPW labels",
+       "Old labels",
+       "Corrected labels"
+      ],
+      [
+       "Overall grade of the check",
+       "FAIL",
+       "WARN"
+      ],
+      [
+       "Gender convention",
+       "reversed",
+       "men 0, women 1"
+      ],
+      [
+       "Two-person images, an actor missing",
+       "407 of 960",
+       "0 of 1,080"
+      ],
+      [
+       "Training images",
+       "4,451 (31 % missing)",
+       "5,882"
+      ],
+      [
+       "Joint gap to 3DPW, median",
+       "18.7 mm",
+       "14.1 mm"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": "Converter error on the fencing scene: 34.3 mm (bones matched by name), 24.6 mm (matched by geometry), 15.8 mm (with virtual torso joints).",
+     "x": 0.6,
+     "y": 6.0,
+     "w": 12.13,
+     "h": 1.0,
+     "size": 17,
+     "color": "20374B"
+    }
+   ],
+   "numbers": [
+    [
+     "407",
+     "macro:DataMissingActor"
+    ],
+    [
+     "960",
+     "macro:DataTwoPersonChecked"
+    ],
+    [
+     "1,080",
+     "macro:DataCheckGapNewOf"
+    ],
+    [
+     "4,451",
+     "macro:DataOldTrainImages"
+    ],
+    [
+     "31",
+     "macro:DataOldTrainMissingPct"
+    ],
+    [
+     "5,882",
+     "macro:DataThreeDPWTrainImages"
+    ],
+    [
+     "18.7",
+     "macro:DataCheckJointsOld"
+    ],
+    [
+     "14.1",
+     "macro:DataCheckJointsNew"
+    ],
+    [
+     "34.3",
+     "macro:DataVOneFencing"
+    ],
+    [
+     "24.6",
+     "macro:DataVTwoFencing"
+    ],
+    [
+     "15.8",
+     "macro:DataVTwoOneFencing"
+    ]
+   ],
+   "notes": "The converter only grades its own fit, so it cannot see errors in its targets or in later steps. My independent check reads the finished label files. On the first label set it failed, with three defects. One: the gender was reversed, so every man got a female body. Two: in 407 of 960 two-person images, one actor had no label, because the two people were fitted on different frames. Three: almost a third of the training labels were missing, because image files were incomplete. Version 2.3 of the converter fixed all three. Now the check passes with two warnings, and the median joint gap fell from 18.7 to 14.1 millimetres. Earlier converter versions are listed at the bottom."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_names",
+   "title": "Backup: model names",
+   "elements": [
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 2.45,
+     "w": 12.13,
+     "cols": [
+      3.2,
+      1.2,
+      2.6,
+      5.6
+     ],
+     "row_h": 0.43,
+     "size": 14,
+     "left": true,
+     "rows": [
+      [
+       "Name",
+       "Backbone",
+       "Training data",
+       "What it is"
+      ],
+      [
+       "Initial model",
+       "ViT-L",
+       "AnnyOne",
+       "start of all fine-tunes; no corrections"
+      ],
+      [
+       "Uncorrected teacher",
+       "ViT-L",
+       "AnnyOne + 3DPW",
+       "the teacher without its two corrections"
+      ],
+      [
+       "Teacher",
+       "ViT-L",
+       "AnnyOne + 3DPW",
+       "head-anchor targets and bone correction"
+      ],
+      [
+       "Teacher with shape mask",
+       "ViT-L",
+       "AnnyOne + 3DPW",
+       "constant 3DPW shape values unsupervised; not adopted"
+      ],
+      [
+       "Student",
+       "ViT-B",
+       "AnnyOne + 3DPW",
+       "distilled, 30 epochs; the reported model"
+      ],
+      [
+       "60-epoch student",
+       "ViT-B",
+       "AnnyOne + 3DPW",
+       "same, 60 epochs; training-length analysis only"
+      ],
+      [
+       "Student without distillation losses",
+       "ViT-B",
+       "AnnyOne + 3DPW",
+       "teacher heads copied, both losses off"
+      ],
+      [
+       "ViT-B model without teacher",
+       "ViT-B",
+       "AnnyOne + 3DPW",
+       "no head copy, no losses, no bone correction"
+      ],
+      [
+       "Released baseline",
+       "ViT-L",
+       "AnnyOne, BEDLAM, COCO, MPII",
+       "NAVER's Multi-HMR-Anny checkpoint"
+      ]
+     ]
+    }
+   ],
+   "numbers": [
+    [
+     "30",
+     "macro:StudentEpochs"
+    ],
+    [
+     "60",
+     "macro:StudentSixtyEpochs"
+    ]
+   ],
+   "notes": "This slide maps every model name to what it is. All names are the descriptive names of the thesis. The run identifiers are listed only in Appendix A."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_protocols",
+   "title": "Backup: evaluation protocols",
+   "elements": [
+    {
+     "t": "message",
+     "text": "The two protocols differ only in how the unsupervised helper bones are scored"
+    },
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 12.13,
+     "cols": [
+      3.6,
+      3.0,
+      3.2
+     ],
+     "row_h": 0.5,
+     "size": 16,
+     "rows": [
+      [
+       "",
+       "Holdout protocol",
+       "3DPW protocol"
+      ],
+      [
+       "88 helper bones (face, toes, breasts)",
+       "set to rest pose",
+       "scored as predicted"
+      ],
+      [
+       "Used for",
+       "AnnyOne holdout",
+       "3DPW test; values during training"
+      ],
+      [
+       "Teacher, holdout PVE (mm)",
+       "73.7",
+       "77.5"
+      ],
+      [
+       "Student, holdout PVE (mm)",
+       "119.6",
+       "122.7"
+      ]
+     ]
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 5.7,
+     "w": 12.13,
+     "h": 1.37,
+     "align": "l",
+     "size": 17,
+     "body": [
+      "Only 75 bones are supervised; the evaluation code of the training does not mask the rest.",
+      "The released baseline masks helper bones by design, so the 3DPW scoring does not favour my models."
+     ]
+    }
+   ],
+   "numbers": [
+    [
+     "88",
+     "macro:BgAnnyHelperBones"
+    ],
+    [
+     "75",
+     "macro:BgAnnyActiveBones"
+    ],
+    [
+     "73.7",
+     "macro:FinalPVE"
+    ],
+    [
+     "77.5",
+     "macro:FinalTestHundredPVE"
+    ],
+    [
+     "119.6",
+     "macro:StudentPVE"
+    ],
+    [
+     "122.7",
+     "macro:StudentTestHundredPVE"
+    ]
+   ],
+   "notes": "There are two protocols. Anny has 88 helper bones, for example in the face and toes, which an image does not show. They are not supervised. In the holdout protocol I set them to rest pose before scoring, as in my renderings. In the 3DPW protocol they are scored as the network predicts them, because the evaluation code of the training does not mask them. On the same holdout images, the 3DPW protocol gives a few millimetres more error. The released baseline masks these bones by design, so on 3DPW this difference works against my models, not for them."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_selection",
+   "title": "Backup: selection protocol",
+   "elements": [
+    {
+     "t": "message",
+     "text": "Settings were fixed before training and never chosen on the test set"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 3.88,
+     "h": 4.12,
+     "head": "Fixed before training",
+     "align": "l",
+     "size": 17,
+     "body": [
+      "T = 4 and loss weights from the earlier ViT-S runs",
+      "30 epochs from the compute budget",
+      "95 % retention rule",
+      "last checkpoint, no early stopping"
+     ]
+    },
+    {
+     "t": "card",
+     "x": 4.72,
+     "y": 2.95,
+     "w": 3.88,
+     "h": 4.12,
+     "head": "Afterwards",
+     "align": "l",
+     "size": 17,
+     "body": [
+      "sensitivity runs only: 60 epochs and a temperature sweep",
+      "judged on 3DPW validation (300 images)",
+      "no setting changed"
+     ]
+    },
+    {
+     "t": "card",
+     "x": 8.85,
+     "y": 2.95,
+     "w": 3.88,
+     "h": 4.12,
+     "head": "Caveats",
+     "align": "l",
+     "size": 17,
+     "body": [
+      "the holdout is also the training monitor",
+      "teacher corrections adopted on holdout diagnostics",
+      "teacher chosen over the masked variants on Relative Human"
+     ]
+    }
+   ],
+   "numbers": [
+    [
+     "30",
+     "macro:StudentEpochs"
+    ],
+    [
+     "95",
+     "macro:BgNinetyFive"
+    ],
+    [
+     "60",
+     "macro:StudentSixtyEpochs"
+    ],
+    [
+     "300",
+     "macro:DataValImagesPerEpoch"
+    ]
+   ],
+   "notes": "This is the selection protocol. Before training the student, I fixed the temperature and the loss weights, taken from my earlier ViT-S runs, and the 30 epochs, set by the compute budget. I also fixed the retention rule. I always use the last checkpoint. The 60-epoch run and the temperature sweep came afterwards. I judged them on the 3DPW validation images, and they changed nothing. There are honest caveats. The holdout was also my training monitor, and the teacher corrections were adopted on diagnostics measured on it. And the teacher was chosen over its masked variants on Relative Human. So neither set is a sealed test set."
+  }
+ ]
+}
