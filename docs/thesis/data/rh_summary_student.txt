@@ -1,0 +1,11 @@
+split=val images=635 (cache missing for 0) iou=0.3 child_thr=0.45 box_source=verts (det box vs RH bbox_wb if present else bbox)
+RH people: 2130; gt box from bbox_wb: 1901
+group     n_lab n_match recall age_mean age_med   <thr height propor  g_acc   n_g
+adult      1680    1133  0.674    0.605   0.587  0.024  0.486  0.677  0.433  1096
+teen        101      75  0.743    0.561   0.556  0.067  0.481  0.703  0.521    73
+kid         209     143  0.684    0.544   0.561  0.196  0.428  0.675  0.597   129
+baby        117      74  0.632    0.474   0.522  0.405  0.425  0.685  0.491    53
+unknown      23       4  0.174    0.570   0.605  0.250  0.434  0.676  0.000     1
+child-vs-adult AUC (kid+baby positive, adult negative, score = -pred_age): 0.678 (n_pos=217, n_neg=1133; matched people only)
+gender accuracy (pred < 0.5 = male), all matched with known gender: 0.456 (n=1352); pred gender mean male 0.580 female 0.570
+overall recall 0.671 (1429/2130)

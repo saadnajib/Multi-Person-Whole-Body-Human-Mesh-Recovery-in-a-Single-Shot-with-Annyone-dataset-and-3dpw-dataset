@@ -82,3 +82,23 @@
 \newcommand{\SwValMaxGap}{1.4}         % largest final-minus-best 3DPW-val PVE over all runs (T=2); CA 13 Nov B
 \newcommand{\SwValRecall}{100}         % percent, 3DPW-val recall in every run; CA 13 Nov B
 
+
+% --- Student (ViT-B, 30 epochs, last checkpoint 00029.pt, own bone correction) on Relative Human validation, same
+%     script and settings as the teacher (slurm/diagnostics/eval_relative_human.sh; 635 images, 2,130 people, IoU 0.3,
+%     child threshold 0.45); job id not recorded. Source RHS = data/rh_summary_student.txt (summary.txt verbatim;
+%     data/CLUSTER_ANSWERS.md "30 Nov 2026"). Matched people only; no per-person file, hence no crowd split, no gender AUC.
+\newcommand{\StudentRHRecall}{67.1}          % percent, overall recall 0.671 (1429/2130); RHS
+\newcommand{\StudentRHAUC}{0.678}            % child-vs-adult AUC (n_pos 217, n_neg 1133); RHS
+\newcommand{\StudentRHBabiesBelow}{40.5}     % percent of matched babies with predicted age < 0.45 (<thr 0.405 of 74); RHS
+\newcommand{\StudentRHGender}{45.6}          % percent, gender accuracy at 0.5 (n 1352); RHS
+\newcommand{\StudentRHGenderN}{1352}         % matched people with known gender; RHS
+\newcommand{\StudentRHMenGender}{0.580}      % mean predicted gender, men (male = 0); RHS
+\newcommand{\StudentRHWomenGender}{0.570}    % mean predicted gender, women (female = 1); RHS
+\newcommand{\StudentRHAgeAdult}{0.605}       % mean predicted age, adults; RHS
+\newcommand{\StudentRHAgeTeen}{0.561}        % teens; RHS
+\newcommand{\StudentRHAgeKid}{0.544}         % kids; RHS
+\newcommand{\StudentRHAgeBaby}{0.474}        % babies; RHS
+\newcommand{\StudentRHHeightAdult}{0.486}    % mean predicted height phenotype, adults; RHS
+\newcommand{\StudentRHHeightKid}{0.428}      % kids; RHS
+\newcommand{\StudentRHHeightBaby}{0.425}     % babies; RHS
+\newcommand{\StudentRHMatchedCA}{1,350}      % matched adults + kids + babies (1133 + 143 + 74), as the T12 row; RHS

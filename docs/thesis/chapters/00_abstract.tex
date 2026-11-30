@@ -24,5 +24,5 @@ with nine or more). On a walking video, filtering and alignment visibly steady
 the output and improve its placement (qualitative, without ground truth).
 
 The synthetic test set is a small holdout of \MethodHoldoutN{} images without children, the real-image labels are
-converted rather than measured, and every model was trained once. Crowd recall and body shape on real photographs were analysed for the teacher only,
-which separates children from adults better than the initial model but not reliably.
+converted rather than measured, and every model was trained once. On real photographs the student detects about as many people as the teacher (\StudentRHRecall{} against
+\RHRecallFinal\,\%) but separates children from adults less well and does not separate men from women.

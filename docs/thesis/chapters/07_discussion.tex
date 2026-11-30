@@ -1,5 +1,6 @@
 % Revised 12 November 2026 (REVISION_BRIEF_2026-11-12.md): answers, interpretation, limitations by reference.
 % 13 Nov: distillation ablation and sweep validation values (data/CLUSTER_ANSWERS.md "13 Nov: exp10 results").
+% 30 Nov: student on Relative Human (CA "30 Nov 2026"; data/rh_summary_student.txt).
 \chapter{Discussion}
 \label{ch:discussion}
 
@@ -17,7 +18,9 @@ corrections (uncorrected teacher) reaches \ControlThreeDPW\,mm PVE on converted 
 for the initial model, the teacher \FinalThreeDPW\,mm (Section~\ref{sec:res-3dpw}). On real photographs the
 teacher separates children from adults better than the initial model (AUC \RHAUCBase{} to \RHAUCFinal) and ranks
 women above men (gender AUC \RHGenderAUCFinal), but men receive mid-range gender values, probably because the AnnyOne
-labels contain no fully male body (Sections~\ref{sec:res-rh} and~\ref{sec:res-mask}).
+labels contain no fully male body (Sections~\ref{sec:res-rh} and~\ref{sec:res-mask}). These are teacher results and
+do not transfer to the student, which separates children from adults less well (AUC \StudentRHAUC) and whose
+predicted gender does not separate men from women (Section~\ref{sec:res-rh}).
 
 \paragraph{Compact reconstruction.}
 The student has \ParamRatioStudent{} times fewer parameters and \FlopRatioStudent{} times fewer FLOPs than its
@@ -48,7 +51,8 @@ batch and the teacher's 3DPW error.
 For the teacher, recall on Relative Human falls with the number of people per image: \CrowdFinalOneRec\,\% and
 \CrowdFinalTwoRec\,\% with one and two labelled people, \CrowdFinalThreeFourRec\,\% for three or four,
 \CrowdFinalFiveEightRec\,\% for five to eight and \CrowdFinalNinePlusRec\,\% for nine or more
-(Section~\ref{sec:res-multiperson}).
+(Section~\ref{sec:res-multiperson}). The student finds \StudentRHRecall\,\% of the labelled people on Relative Human,
+at the level of the teacher's \RHRecallFinal\,\%; its recall by crowd size was not computed.
 
 \paragraph{Video.}
 On the walking clip the student kept a tracked body in \VideoStudentMatched{} of \VideoFrames{} frames
@@ -87,13 +91,15 @@ reported separately.
   initialised heads. No other loss weights or feature layers were tried for distillation, so the finding concerns
   this configuration, not distillation in general (Section~\ref{sec:res-kd-ablation}).
 \item \textbf{Single runs.} Each model was trained once without a fixed seed (Section~\ref{sec:method-variation}).
-\item \textbf{Shape and crowd recall.} Shape and crowd recall on real photographs were evaluated on the teacher
-  only; the student, the deployed model, was not evaluated on Relative Human. The child--adult separation improves but remains unreliable, and the predicted gender of men
-  stays near \RHMenGenderFinal{} (Section~\ref{sec:res-rh}).
+\item \textbf{Shape and crowd recall.} For the student, only the summary of the Relative Human evaluation is
+  available: its recall by crowd size and its gender AUC were not computed. Its age and gender predictions on real
+  photographs are less reliable than the teacher's, whose child--adult separation also remains unreliable and whose
+  predicted gender of men stays near \RHMenGenderFinal{} (Section~\ref{sec:res-rh}).
 \item \textbf{Depth.} The teacher's predicted depth grows by only about \FinalSlope\,m per metre of true depth, and a single image leaves
   size and distance ambiguous (Section~\ref{sec:res-depth}).
-\item \textbf{Multi-person and video evaluation.} Multi-person evaluation is limited to detection recall, with no
-  occlusion or crowd benchmark with 3D labels; the video is one clip of one person.
+\item \textbf{Multi-person and video evaluation.} Multi-person evaluation is limited to detection recall; no
+  occlusion-specific test and no crowd benchmark with 3D labels exist for either model, and the video is one clip of
+  one person.
 \item \textbf{Timing.} The forward-pass benchmark and the video timings were measured differently, and latency
   depends on hardware, resolution and the number of people; no real-time claim is made.
 \item \textbf{Reproducibility.} The cluster scripts contain site-specific paths, and the terms of use of datasets,

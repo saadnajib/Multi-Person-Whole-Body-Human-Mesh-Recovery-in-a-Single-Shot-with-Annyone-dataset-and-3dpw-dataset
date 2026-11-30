@@ -1,7 +1,8 @@
 % T30 Detection recall by number of labelled people per image, Relative Human validation (Section 5.5,
 % sec:res-multiperson). New 12 Nov 2026. Source: data/rh_recall_by_crowd.csv, macros \Crowd... in numbers_rev.tex
 % (computed from data/rh_per_person_{base,final}.csv, matched at IoU >= 0.3). Totals: \RHRecallBase, \RHRecallFinal
-% (numbers_results.tex). Student: not evaluated on Relative Human (fallback F3, fix pass 12 Nov).
+% (numbers_results.tex). Student: overall recall only (\StudentRHRecall, numbers_rev.tex; data/rh_summary_student.txt,
+% CA "30 Nov 2026"); no per-person file, so no crowd split for the student.
 \begin{table}[!tbp]
 \centering\footnotesize
 \begin{tabular}{@{}lrrrr@{}}
@@ -19,6 +20,7 @@ All            & \MethodRHImages       & \num{\MethodRHPeople} & \RHRecallBase  
 \caption[Detection recall by crowd size on Relative Human]{Detection recall on the Relative Human validation split
 by the number of labelled people per image, with a detection counted at IoU $\geq$ \MethodRHIoU{} with a labelled
 box. The teacher's recall falls from \CrowdFinalTwoRec\,\% with two people to \CrowdFinalNinePlusRec\,\% with nine or
-more (teacher only; Section~\ref{sec:res-multiperson}).}
+more. The student's overall recall on these images is \StudentRHRecall\,\% (teacher \RHRecallFinal\,\%); its recall by
+crowd size was not computed (Section~\ref{sec:res-multiperson}).}
 \label{tab:rh-crowd}
 \end{table}

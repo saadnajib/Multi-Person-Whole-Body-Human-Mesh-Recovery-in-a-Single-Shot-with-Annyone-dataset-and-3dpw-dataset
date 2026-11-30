@@ -20,11 +20,13 @@ on different data, and neither longer training nor another distillation temperat
 improves the compact model: a ViT-B model trained without it was clearly less accurate. In the configuration tested,
 this gain was obtained through the transferred heads, and the distillation losses added no measurable further
 effect.
-For the teacher, detection recall on real photographs falls as the number of people per image grows.
+For the teacher, detection recall on real photographs falls as the number of people per image grows. The student
+detects people on real photographs about as often as the teacher but predicts age and gender less reliably, so the
+teacher's shape results do not transfer to it.
 On video, filtering and alignment produced visibly steadier and better placed output.
 
 Unresolved are the cause of the accuracy gap, the separate roles of the head copy, its freeze and the bone
-correction, the student's recall and shape on real photographs (not evaluated), the teacher's shape for children and men,
+correction, the student's recall by crowd size, the shape of both models on real photographs, in particular for children and men,
 the compression of predicted depth and a learned temporal model. The evaluation is bounded by a small synthetic holdout, single runs and the absence of a fairly
 trained baseline (Section~\ref{sec:disc-limitations}).
 
@@ -49,5 +51,5 @@ Tests with children should separate the representability of child proportions in
 the network.
 
 \paragraph{Reliability and reproducibility.}
-Repeated runs, an evaluation of the student on Relative Human and a larger, randomly drawn holdout that includes
-children would show which differences are real and how far the results generalise.
+Repeated runs, the student's recall by crowd size on Relative Human, an occlusion-specific test and a larger,
+randomly drawn holdout that includes children would show which differences are real and how far the results generalise.

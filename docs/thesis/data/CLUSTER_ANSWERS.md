@@ -211,13 +211,7 @@ recorded in the section "13 Nov: exp10 results" below. Still pending, send back:
    `logs/exp8_distill_vitb_<jobid>.out` (FINAL TABLE block), `<RUN>/final_table.json`, and the re-run collector
    `scripts/analysis/kd_temperature_sweep.py` (stdout + `results/experiments/exp9_kd_temperature/kd_temperature_sweep.{csv,png,pdf}`),
    which then has all five temperatures.
-4. **Student on Relative Human** (`MODEL=.../00029.pt BONE_FIX=.../bone_fix.json TAG=student_vitb_e30_00029 sbatch --array=0 slurm/diagnostics/eval_relative_human.sh`):
-   `results/diagnostics/relative_human_val_student_vitb_e30_00029/per_person.csv` and `summary.txt` (= the `[rh]`
-   summary lines of `logs/eval_rh_<jobid>_0.out`: the per-group table, the AUC line, the gender line, `overall recall`),
-   plus the log's `[load_model]` lines (`bone_fix: <path>`, `feat_proj=yes ... backbone=dinov2_vitb14 head_dim=1024`).
-   Then the stdout of `scripts/analysis/rh_recall_by_crowd.py student=... final=...` and
-   `results/analysis/rh_recall_by_crowd/rh_recall_by_crowd.{csv,md}`.
-   The released baseline (`multiHMR_672_L_anny.pt`) cannot be run through this evaluation (original model class).
+   (Item 4, the student on Relative Human, arrived on 30 Nov: see the section "30 Nov 2026" at the end.)
 
 ## 13 Nov: exp10 results (distillation ablation; validation values of the temperature sweep)
 
@@ -302,3 +296,36 @@ beforehand and is kept; the last checkpoint is at most 1.4 mm above the best epo
 Note: the reported student's 3DPW-val PVE was recorded on 6 Nov from tensorboard as 87.75 (thesis macro
 `\SelThirtyValPVE` = 87.8); the script prints 87.7 (the same value 87.75 formatted to one decimal by Python, which rounds the binary value 87.7499... down).
 The thesis now uses 87.7 throughout, so that the differences above (repeat minus reported -1.5) add up.
+
+## 30 Nov 2026: student on Relative Human (exp10 item 4; summary only)
+
+Student (ViT-B, 30 epochs, last checkpoint `00029.pt`, its own bone correction) evaluated on the Relative Human validation
+split by `slurm/diagnostics/eval_relative_human.sh`, same script and settings as the teacher (635 images, 2,130 labelled
+people, IoU 0.3, child threshold 0.45). Output folder on the cluster:
+`results/diagnostics/relative_human_val_student_vitb_e30_00029/`. Job id not recorded. `summary.txt` saved verbatim as
+`data/rh_summary_student.txt`:
+
+```
+split=val images=635 (cache missing for 0) iou=0.3 child_thr=0.45 box_source=verts (det box vs RH bbox_wb if present else bbox)
+RH people: 2130; gt box from bbox_wb: 1901
+group     n_lab n_match recall age_mean age_med   <thr height propor  g_acc   n_g
+adult      1680    1133  0.674    0.605   0.587  0.024  0.486  0.677  0.433  1096
+teen        101      75  0.743    0.561   0.556  0.067  0.481  0.703  0.521    73
+kid         209     143  0.684    0.544   0.561  0.196  0.428  0.675  0.597   129
+baby        117      74  0.632    0.474   0.522  0.405  0.425  0.685  0.491    53
+unknown      23       4  0.174    0.570   0.605  0.250  0.434  0.676  0.000     1
+child-vs-adult AUC (kid+baby positive, adult negative, score = -pred_age): 0.678 (n_pos=217, n_neg=1133; matched people only)
+gender accuracy (pred < 0.5 = male), all matched with known gender: 0.456 (n=1352); pred gender mean male 0.580 female 0.570
+overall recall 0.671 (1429/2130)
+```
+
+Not received: `per_person.csv`, the `[load_model]` log lines, and the output of `scripts/analysis/rh_recall_by_crowd.py`.
+Hence no recall by number of people per image and no gender AUC for the student.
+
+Comparison with the teacher (job 3612131; thesis macros): recall 67.1 % vs 64.7 %; child-vs-adult AUC 0.678 vs 0.719;
+babies below 0.45 40.5 % vs 49.3 %; mean age adult / teen / kid / baby 0.605 / 0.561 / 0.544 / 0.474 vs
+0.536 / 0.524 / 0.500 / 0.438; gender accuracy at 0.5 45.6 % (n 1352) vs 64.2 % (n 1308); mean predicted gender men /
+women 0.580 / 0.570 vs 0.551 / 0.861. Matched children + adults 1,350 (1133 + 143 + 74) vs 1,305.
+Reading: the student detects real people about as often as the teacher (slightly more); it separates children from
+adults less well and its predicted gender does not separate men from women. The teacher's age and gender results do
+not transfer to the student. One run, matched people only.

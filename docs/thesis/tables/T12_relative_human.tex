@@ -8,37 +8,38 @@
 % Demo spread: jobs 3612078 (Final) vs 3613617 (Final-masked), 12 images, [shape] lines (H 0a); Base not reported.
 % Final-partial-mask = job 3616821 (logs/eval_rh_3616821_0.out; data/CLUSTER_ANSWERS.md "19 Oct, 01:20"): teen age 0.515,
 % heights adult 0.527 / kid 0.497 / baby 0.504, matched 1086 adults + 117 kids + 67 babies = 1,270 (all groups 1,341);
-% 12 Nov revision: descriptive names, caveats in the table note. Fix pass 12 Nov: Student column removed (fallback F4,
-% the student was not evaluated on Relative Human).
+% 12 Nov revision: descriptive names, caveats in the table note. Fix pass 12 Nov: Student column removed (fallback F4).
+% 30 Nov: Student column restored from the student's Relative Human run (data/rh_summary_student.txt; CA "30 Nov 2026";
+% macros \StudentRH... in numbers_rev.tex); no demo run of the student -> n/m.
 % no demo run for it (not needed once gender failed the rule) -> n/m.
 \begin{table}[!tbp]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
- & \shortstack[r]{Initial\\model} & Teacher & \shortstack[r]{Teacher,\\full mask} & \shortstack[r]{Teacher,\\partial mask} \\
+ & \shortstack[r]{Initial\\model} & Teacher & Student & \shortstack[r]{Teacher,\\full mask} & \shortstack[r]{Teacher,\\partial mask} \\
 \midrule
-Recall (\%) & \RHRecallBase & \RHRecallFinal & \RHRecallMasked & \RHRecallPartial \\
-Gender accuracy (\%) & \RHGenderBase & \RHGenderFinal & \RHGenderMasked & \RHGenderPartial \\
-\quad mean, men (male = 0) & \RHMenGenderBase & \RHMenGenderFinal & \RHMenGenderMasked & \RHMenGenderPartial \\
-\quad mean, women (female = 1) & \RHWomenGenderBase & \RHWomenGenderFinal & \RHWomenGenderMasked & \RHWomenGenderPartial \\
-Child-vs-adult AUC & \RHAUCBase & \RHAUCFinal & \RHAUCMasked & \RHAUCPartial \\
+Recall (\%) & \RHRecallBase & \RHRecallFinal & \StudentRHRecall & \RHRecallMasked & \RHRecallPartial \\
+Gender accuracy (\%) & \RHGenderBase & \RHGenderFinal & \StudentRHGender & \RHGenderMasked & \RHGenderPartial \\
+\quad mean, men (male = 0) & \RHMenGenderBase & \RHMenGenderFinal & \StudentRHMenGender & \RHMenGenderMasked & \RHMenGenderPartial \\
+\quad mean, women (female = 1) & \RHWomenGenderBase & \RHWomenGenderFinal & \StudentRHWomenGender & \RHWomenGenderMasked & \RHWomenGenderPartial \\
+Child-vs-adult AUC & \RHAUCBase & \RHAUCFinal & \StudentRHAUC & \RHAUCMasked & \RHAUCPartial \\
 \addlinespace[2pt]
-Mean age, adult & \RHAgeAdultBase & \RHAgeAdultFinal & \RHAgeAdultMasked & \RHAgeAdultPartial \\
-\quad teen & 0.597 & 0.524 & 0.616 & \RHAgeTeenPartial \\
-\quad kid & \RHAgeKidBase & \RHAgeKidFinal & \RHAgeKidMasked & \RHAgeKidPartial \\
-\quad baby & \RHAgeBabyBase & \RHAgeBabyFinal & \RHAgeBabyMasked & \RHAgeBabyPartial \\
-Babies with age $<$ 0.45 (\%) & \RHBabiesBelowBase & \RHBabiesBelowFinal & \RHBabiesBelowMasked & \RHBabiesBelowPartial \\
-Mean height, adult & \RHHeightAdultBase & 0.500 & 0.505 & 0.527 \\
-\quad kid & \RHHeightKidBase & 0.466 & 0.461 & 0.497 \\
-\quad baby & \RHHeightBabyBase & 0.464 & 0.478 & 0.504 \\
-Matched children + adults & 948 & 1,305 & 1,157 & 1,270 \\
+Mean age, adult & \RHAgeAdultBase & \RHAgeAdultFinal & \StudentRHAgeAdult & \RHAgeAdultMasked & \RHAgeAdultPartial \\
+\quad teen & 0.597 & 0.524 & \StudentRHAgeTeen & 0.616 & \RHAgeTeenPartial \\
+\quad kid & \RHAgeKidBase & \RHAgeKidFinal & \StudentRHAgeKid & \RHAgeKidMasked & \RHAgeKidPartial \\
+\quad baby & \RHAgeBabyBase & \RHAgeBabyFinal & \StudentRHAgeBaby & \RHAgeBabyMasked & \RHAgeBabyPartial \\
+Babies with age $<$ 0.45 (\%) & \RHBabiesBelowBase & \RHBabiesBelowFinal & \StudentRHBabiesBelow & \RHBabiesBelowMasked & \RHBabiesBelowPartial \\
+Mean height, adult & \RHHeightAdultBase & 0.500 & \StudentRHHeightAdult & 0.505 & 0.527 \\
+\quad kid & \RHHeightKidBase & 0.466 & \StudentRHHeightKid & 0.461 & 0.497 \\
+\quad baby & \RHHeightBabyBase & 0.464 & \StudentRHHeightBaby & 0.478 & 0.504 \\
+Matched children + adults & 948 & 1,305 & \StudentRHMatchedCA & 1,157 & 1,270 \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Demo images: standard deviation of the prediction}} \\
-Muscle & -- & \SpreadMuscleFinal & \SpreadMuscleMasked & n/m \\
-Weight & -- & \SpreadWeightFinal & \SpreadWeightMasked & n/m \\
-Cup size & -- & \SpreadCupFinal & \SpreadCupMasked & n/m \\
-Firmness & -- & \SpreadFirmFinal & \SpreadFirmMasked & n/m \\
-Age & -- & \SpreadAgeFinal & \SpreadAgeMasked & n/m \\
+\multicolumn{6}{@{}l}{\emph{Demo images: standard deviation of the prediction}} \\
+Muscle & -- & \SpreadMuscleFinal & n/m & \SpreadMuscleMasked & n/m \\
+Weight & -- & \SpreadWeightFinal & n/m & \SpreadWeightMasked & n/m \\
+Cup size & -- & \SpreadCupFinal & n/m & \SpreadCupMasked & n/m \\
+Firmness & -- & \SpreadFirmFinal & n/m & \SpreadFirmMasked & n/m \\
+Age & -- & \SpreadAgeFinal & n/m & \SpreadAgeMasked & n/m \\
 \bottomrule
 \end{tabular}
 
@@ -47,8 +48,8 @@ Age & -- & \SpreadAgeFinal & \SpreadAgeMasked & n/m \\
 heights are Anny phenotype values in $[0, 1]$, and ``child-shaped'' means a predicted age below 0.45. Lower part:
 spread of the predicted phenotypes over all detected people of the 12 demo images; -- not reported, n/m not measured.
 Masks as in Table~\ref{tab:mask-arms}.}
-\caption[Body shape on real photographs: Relative Human and the demo images]{Body shape of the teacher variants on real
-photographs: Relative Human validation split (635 images, 2,130 labelled people) and the demo images. No value is a
-student result.}
+\caption[Body shape on real photographs: Relative Human and the demo images]{Detection recall and body shape of the
+initial model, the teacher variants and the student on real photographs: Relative Human validation split
+(\DataRHValImages{} images, \DataRHValPeople{} labelled people) and the demo images.}
 \label{tab:relhuman}
 \end{table}

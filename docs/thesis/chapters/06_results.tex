@@ -232,9 +232,9 @@ people on), and the gap narrows in the most crowded images. The single-person bi
 images. Recall is counted at IoU $\geq$ \MethodRHIoU{} against the labelled boxes; Relative Human has no 3D ground
 truth, so the reconstruction quality of the people found in crowds is not measured.
 
-The dependence of recall on crowd size is a teacher result; the student was not evaluated on Relative Human. On the
-two sets where both were measured its recall is close to the teacher's (Table~\ref{tab:baseline}), but these sets
-hold few people per image. No occlusion-specific or crowd benchmark with 3D labels
+On Relative Human the student finds \StudentRHRecall\,\% of the labelled people, at the level of the teacher's
+\RHRecallFinal\,\% (Table~\ref{tab:relhuman}). Its recall by crowd size was not computed (Section~\ref{sec:disc-limitations}), so the dependence on
+crowd size is a teacher result. No occlusion-specific or crowd benchmark with 3D labels
 was used, and recall was not split by visibility or occlusion; the only occlusion case shown is the holdout image in which two people lying in the foreground are missed by both
 the initial model and the teacher (Figure~\ref{fig:holdout-montage}, continued). The video of
 Section~\ref{sec:res-video} shows one person, and the still image three.
@@ -296,7 +296,8 @@ Table~\ref{tab:model-cost}.
 \section{Analysis of the teacher}
 \label{sec:res-teacher-ablations}
 
-This section analyses the teacher, not the student, which is the deployed model (Section~\ref{sec:res-multiperson}). The teacher differs from the uncorrected teacher only by the head-anchor supervision and
+This section analyses the teacher; its age and gender results on real photographs do not transfer to the student,
+the deployed model (Section~\ref{sec:res-rh}). The teacher differs from the uncorrected teacher only by the head-anchor supervision and
 the bone correction (Section~\ref{sec:method-schedule}). Pilot results and further details are in
 Appendix~\ref{app:teacher-extra}.
 
@@ -437,6 +438,14 @@ slope of prediction on label below 1 (Table~\ref{tab:pheno-corr}). The shape hea
 synthetic images, while on real photographs the teacher's bodies vary little (Figure~\ref{fig:rest-lineup}); since
 the initial model already shows part of this narrow spread, the gap between synthetic and real images is part of the
 cause, not the 3DPW training alone.
+
+The student, evaluated with the same script and settings (Table~\ref{tab:relhuman}), separates children from adults less well than the teacher
+(AUC \StudentRHAUC{} against \RHAUCFinal), and fewer of its babies are child-shaped (\StudentRHBabiesBelow{} against
+\RHBabiesBelowFinal\,\%). Its predicted gender does not separate men from women (mean \StudentRHMenGender{} for men,
+\StudentRHWomenGender{} for women), and its gender accuracy at the cut-off \DataRHGenderThr{} is \StudentRHGender\,\%,
+near the initial model's \RHGenderBase\,\%: the student has lost most of the teacher's gender signal. The student
+therefore detects people on real photographs about as often as the teacher but predicts shape attributes less
+reliably (one run each, matched people only).
 
 \subsection{Shape-supervision masking}
 \label{sec:res-mask}

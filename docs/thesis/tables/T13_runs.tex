@@ -27,6 +27,7 @@
 % sweep's pending-validation clause removed; V1 -> holdout protocol.
 % 13 Nov: ablation rows completed (CA "13 Nov: exp10 results" A: jobs 3744297, 3744307, submitted 12 Nov 22:50, git
 % 7b7edf1, record logs/exp10_kd_ablation_20261112_225014.txt); sweep validation table added to the sweep row (CA 13 Nov B).
+% 30 Nov: row for the student's Relative Human evaluation (CA "30 Nov 2026"; job id not recorded).
 \begingroup
 \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}% let \path break after _ and - here
 \scriptsize
@@ -69,6 +70,7 @@ Distillation ablation, the ViT-B model without teacher (ViT-B-noTeacher): same d
 3DPW test (v23): Base, Mixed-L, neck pilot (Final and Control in their own jobs) & 3612073, 3612074, 3612075 & \path{eval-test3dpw} (task 0), lines 117--125 \\
 3DPW test (v23): Student-S/6c, Student-S/final, also AnnyOne test-100 & 3615020\_2, 3615020\_4 & \path{eval-test3dpw}, line 119 (\_2) and 118 (\_4) \\
 Relative Human: Base, neck pilot, Final, Final-masked, Final-partial-mask & 3611285\_0, \_1, 3612131, 3613616, 3616821 & \path{eval_rh}; \path{results/diagnostics/relative_human_val_<tag>/} \\
+Relative Human: Student (checkpoint \path{00029.pt}, own bone correction; summary only, no per-person file) & not recorded & \path{eval_rh} (\path{slurm/diagnostics/eval_relative_human.sh}); \path{results/diagnostics/relative_human_val_student_vitb_e30_00029/summary.txt}; thesis copy \path{data/rh_summary_student.txt} \\
 Demos: neck pilot, Final, Final-masked, each next to Base & 3581312, 3612078, 3613617 & \path{demo-compare}; \path{demo_montage_photos/}, \path{demo_montage_3dpwtest/} \\
 Demos: predicted fingers (Base, Final); rest pose (Base, Final, Final-masked) & 3615018, 3615019 & \path{demo-compare}; scripts \path{slurm/demo/run_demo_compare_hands.sh}, \path{_rest.sh} (copies made on the cluster) \\
 Video, raw Student and Multi-HMR-Anny on \path{man_walking.mp4} (frame and match counts) & 3642415 & \path{video-compare} (log \path{logs/video-compare-3642415.out}); \path{results/video_compare/video_3642415/comparison.mp4} \\
