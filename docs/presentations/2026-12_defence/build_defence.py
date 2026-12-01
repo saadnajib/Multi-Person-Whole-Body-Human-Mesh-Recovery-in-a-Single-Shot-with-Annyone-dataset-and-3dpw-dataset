@@ -111,16 +111,17 @@ def add_card(s, x, y, w, h, fill=WHITE, line=None, line_w=2.0, name=None):
     return sh
 
 
-def add_table(s, rows, x, y, w, cols, row_h=0.45, size=15, highlight=(), left=False, tight=False):
+def add_table(s, rows, x, y, w, cols, row_h=0.45, size=15, highlight=(), left=False, tight=False, head_h=None):
     nr, nc = len(rows), len(rows[0])
-    gs = s.shapes.add_table(nr, nc, Inches(x), Inches(y), Inches(w), Inches(row_h * nr))
+    head_h = head_h or row_h
+    gs = s.shapes.add_table(nr, nc, Inches(x), Inches(y), Inches(w), Inches(head_h + row_h * (nr - 1)))
     tb = gs.table
     tb.first_row = True; tb.horz_banding = False
     tot = float(sum(cols))
     for c, cw in enumerate(cols):
         tb.columns[c].width = Inches(w * cw / tot)
     for r in range(nr):
-        tb.rows[r].height = Inches(row_h)
+        tb.rows[r].height = Inches(head_h if r == 0 else row_h)
         for c in range(nc):
             cell = tb.cell(r, c)
             cell.margin_left = cell.margin_right = Emu(62346)
@@ -161,7 +162,7 @@ def crop(src, name, box):
 def prepare_images():
     return {
         # TikZ figure of the submitted thesis, cut from PDF page 35 at 300 dpi (Figure 4.4, caption excluded)
-        "neck": pdf_crop("thesis_fig4-4_neck_chain", 35, 440, 1420, 1700, 740),
+        "neck": pdf_crop("thesis_fig4-4_neck_chain", 35, 440, 1420, 1700, 712),
         # thesis montages with their printed label band removed (it carried internal run names)
         "holdout": crop("F12_holdout_579862_img_gt_base_final.jpg", "holdout_579862_panels.jpg", (0, 22, 2400, 597)),
         "smpl": IMG / "F24_smpl_mesh_crop.jpg",
@@ -307,7 +308,8 @@ def render_element(s, el, sid, P):
                      False, "l" if el.get("num") else al, space=8)
     elif t == "table":
         add_table(s, el["rows"], el["x"], el["y"], el["w"], el["cols"], el.get("row_h", 0.45), el.get("size", 15),
-                  tuple(el.get("highlight", ())), el.get("left", False), el.get("tight", False))
+                  tuple(el.get("highlight", ())), el.get("left", False), el.get("tight", False),
+                  el.get("head_h"))
     elif t == "image":
         add_picture(s, P[el["key"]], el["x"], el["y"], el["w"], el["h"], el.get("align", "c"), sid, el.get("note", ""))
     elif t == "chart":
@@ -441,6 +443,9 @@ def build():
             set_notes(s, sd["notes"])
         for el in sd.get("elements", []):
             render_element(s, el, sid, P)
+        if sd.get("contribution"):                      # thread tag: which contribution this slide details
+            add_card(s, 9.13, 0.3, 3.9, 0.44, fill=TEAL, name="contribution_tag")
+            add_text(s, sd["contribution"], 9.13, 0.34, 3.9, 0.38, 14, WHITE, True, "c", name="contribution_tag_text")
         final.append((sd, s))
     # talk order
     lst = prs.slides._sldIdLst
@@ -594,7 +599,7 @@ def write_readme(final, records, small_author):
          "| `source/final_supervisor_presentation.pptx` | the author's base deck (input, never modified) |",
          "| `Najib_defence.pptx` / `Najib_defence.pdf` | the defence deck (16:9) and its PDF export |",
          "| `Speaker_notes.md` | what to say on each slide (same text as the slide notes) |",
-         "| `Likely_questions.md` | 15 likely examiner questions with short answers and thesis sections |",
+         "| `Likely_questions.md` | 22 likely examiner questions in three groups (method, experimental design, results), with short answers and thesis sections |",
          "| `figures/` | charts and image crops written by the generator |",
          "| `validation.txt` | result of the last build's checks |", "",
          "## How to rebuild", "", "From the repository root:", "", "```bash",
@@ -629,8 +634,9 @@ def write_readme(final, records, small_author):
             continue
         ch = sd.get("changes") or ["unchanged"]
         L.append(f"- **Slide {n}** (base deck slide {sd['src']}): " + " ".join(ch))
-    L += ["", "Moved: base slides 4, 6, 8, 9, 13 and 16 to the backup part; the dataset block (base slides 14, 15, 17) "
-          "before the training slides. No slide of the base deck was deleted.", ""]
+    moved = sorted(sd["src"] for sd, _ in final if "src" in sd and sd["part"] == "backup")
+    L += ["", "Moved: base slides " + ", ".join(map(str, moved)) + " to the backup part; the dataset block (base "
+          "slides 14, 15, 17) before the training slides. No slide of the base deck was deleted.", ""]
     if small_author:
         L += ["Text below 14 pt that the base deck already had and that was left as the author made it: "
               + "; ".join(small_author) + ".", ""]
@@ -665,7 +671,14 @@ if __name__ == "__main__":
     problems, records = check_numbers(final)
     issues, small_author = check_layout(final)
     fits = CHART_INFO.get("depth_fits", {})
-    report = [f"{len(final)} slides: {sum(1 for sd, _ in final if sd['part'] == 'main')} main, 1 backup divider, "
+    def _words(s_, full):
+        t = notes_text(s_)
+        return len((t if full else re.split(r"\n-{5,}", t)[0]).split())
+    main_full = sum(_words(s_, True) for sd, s_ in final if sd["part"] == "main")
+    main_spoken = sum(_words(s_, False) for sd, s_ in final if sd["part"] == "main")
+    report = [f"Main-slide speaker notes: {main_full} words in full, {main_spoken} words before the authors' "
+              f"'-----' detail sections (about {main_spoken / 120:.1f} min at 120 words per minute).",
+              f"{len(final)} slides: {sum(1 for sd, _ in final if sd['part'] == 'main')} main, 1 backup divider, "
               f"{sum(1 for sd, _ in final if sd['part'] == 'backup')} backup.",
               f"Number check: {len(records)} declared values, {len(problems)} problems.",
               f"Layout check (bounds, speaker notes, new text >= 14 pt): {len(issues)} problems.",

@@ -79,7 +79,7 @@
     }
    ],
    "numbers": [],
-   "notes": "Good morning, and thank you for coming. My name is Muhammad Saad Najib. Today I present my master's thesis: Multi-Person Human Mesh Recovery with the Anny Body Model. My reviewers are Professor Stricker and Saif Ullah Khan. The talk takes about twenty minutes. First I explain the problem and my four research questions. Then the data, the teacher, the student, and the results. I will also show clearly what did not work and what I cannot claim. At the end I answer the four questions. I have backup slides for details, so please ask."
+   "notes": "Good morning, and thank you for coming. I am Muhammad Saad Najib, and I present my master's thesis on multi-person human mesh recovery with the Anny body model. I will explain the problem and the research gap, my questions and what I built, the results and ablations, and what I could not solve, and why."
   },
   {
    "src": 2,
@@ -92,60 +92,118 @@
   {
    "new": true,
    "part": "main",
-   "id": "rq",
-   "title": "Research questions",
+   "id": "gap",
+   "title": "Research gap",
    "elements": [
     {
-     "t": "card",
+     "t": "message",
+     "text": "Anny bodies can already be predicted, but three things are missing"
+    },
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 12.13,
+     "cols": [
+      2.4,
+      4.6,
+      5.1
+     ],
+     "row_h": 1.0,
+     "size": 15,
+     "rows": [
+      [
+       "",
+       "What exists",
+       "→ What is missing"
+      ],
+      [
+       "Real-image labels",
+       "3DPW, the standard real-world benchmark: real video frames labelled in SMPL",
+       "no real images with Anny labels; no existing tool converts a 3DPW label into an Anny label directly"
+      ],
+      [
+       "A single-shot Anny model",
+       "Multi-HMR-Anny, released by NAVER: several people in one pass; ViT-L, 380.94 M parameters",
+       "not trained on 3DPW; large encoders have many parameters and long inference times"
+      ],
+      [
+       "Children and crowds in real photos",
+       "Anny's age value can represent a child; Relative Human has real photos with age groups",
+       "representing a child does not mean a network recognises one; recall in crowds must be measured"
+      ]
+     ],
+     "head_h": 0.45
+    },
+    {
+     "t": "text",
+     "text": "Anny-Fit (same group) refines predictions per image by optimisation; this thesis keeps a single forward pass.",
+     "x": 0.6,
+     "y": 6.65,
+     "w": 11.4,
+     "h": 0.42,
+     "size": 15,
+     "color": "526779"
+    }
+   ],
+   "numbers": [
+    [
+     "380.94",
+     "macro:NAVERParams"
+    ]
+   ],
+   "notes": "What exactly is missing? First, real labels. 3DPW is the standard real-world benchmark, but its labels are SMPL bodies. No real images with Anny labels exist, and no tool converts them directly. Second, the model. NAVER's released Multi-HMR-Anny already predicts Anny bodies for several people in one pass. But it was not trained on 3DPW, and it is large: 380.94 million parameters. Third, real photographs. Anny can represent a child, but that does not mean a network recognises one. This must be measured, and so must recall in crowds."
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "rq",
+   "title": "Research questions and components",
+   "elements": [
+    {
+     "t": "table",
      "x": 0.6,
      "y": 2.55,
-     "w": 5.95,
-     "h": 2.15,
-     "num": "1",
-     "head": "Real-image labels",
-     "body": "Can 3DPW's SMPL labels be converted to Anny, and what do they constrain?",
-     "size": 20,
-     "head_size": 22
-    },
-    {
-     "t": "card",
-     "x": 6.78,
-     "y": 2.55,
-     "w": 5.95,
-     "h": 2.15,
-     "num": "2",
-     "head": "Compact model",
-     "body": "How much smaller and faster is a ViT-B student, what accuracy does it lose, and what does distillation add?",
-     "size": 20,
-     "head_size": 22
-    },
-    {
-     "t": "card",
-     "x": 0.6,
-     "y": 4.9,
-     "w": 5.95,
-     "h": 2.15,
-     "num": "3",
-     "head": "Several people",
-     "body": "How does detection recall depend on the number of people in an image?",
-     "size": 20,
-     "head_size": 22
-    },
-    {
-     "t": "card",
-     "x": 6.78,
-     "y": 4.9,
-     "w": 5.95,
-     "h": 2.15,
-     "num": "4",
-     "head": "Video",
-     "body": "Do temporal filtering and landmark alignment make the student steadier on video?",
-     "size": 20,
-     "head_size": 22
+     "w": 12.13,
+     "cols": [
+      4.3,
+      6.0,
+      1.6
+     ],
+     "row_h": 0.98,
+     "size": 14,
+     "rows": [
+      [
+       "Research question",
+       "Component built to answer it",
+       "Contribution"
+      ],
+      [
+       "1  Real-image labels: can 3DPW's SMPL labels be converted to Anny, and what do they constrain?",
+       "SMPL-to-Anny converter (joint fitting with virtual torso joints) and an independent label check",
+       "1"
+      ],
+      [
+       "2  Compact model: how much smaller and faster is a ViT-B student, what does it lose, what does distillation add?",
+       "ViT-L teacher with two corrections (the accuracy reference); ViT-B student with transferred heads and two distillation losses; distillation ablation and sensitivity runs",
+       "2, 3"
+      ],
+      [
+       "3  Several people: how does recall depend on the number of people in an image?",
+       "Recall by crowd size on Relative Human, with the same matcher for every test set",
+       "3"
+      ],
+      [
+       "4  Video: do temporal filtering and landmark alignment make the student steadier?",
+       "Causal temporal filter and alignment to 2D landmarks, without retraining",
+       "4"
+      ]
+     ],
+     "head_h": 0.45
     }
    ],
    "numbers": [],
-   "notes": "These are my four research questions, in the order of the thesis. The first is about labels. 3DPW is a real video dataset, but its labels are in the SMPL body model. Can I convert them to Anny, and what do the converted labels really tell the network? The second is the main question. I train a small ViT-B student from a large ViT-L teacher. How much smaller and faster is it? How much accuracy does it lose? And what does distillation contribute? The third question is about crowds: how does detection recall change with the number of people in the image? The fourth is about video. The student works frame by frame. Do a temporal filter and an alignment to 2D landmarks make its output steadier?"
+   "notes": "Here are my four research questions, each next to the part I built to answer it. One, real-image labels: a converter from SMPL to Anny and an independent label check. Two, a compact model: a ViT-L teacher with two corrections, and a ViT-B student that gets the teacher's heads and two distillation losses; an ablation separates the two. Three, several people: recall by crowd size on Relative Human. Four, video: a temporal filter and a landmark alignment. The conclusion answers the same four questions."
   },
   {
    "new": true,
@@ -275,7 +333,7 @@
      "thesis"
     ]
    ],
-   "notes": "Here is the difference between the two body models. SMPL is used in most earlier work and in the 3DPW labels. It has 24 joints. Its shape is ten statistical coefficients, learned from scans of adults. These numbers have no direct meaning, and children need a separate model. Anny has 163 bones for the whole body, including face and fingers. Its shape is eleven named values, such as age, gender, height and weight. So a prediction is easy to read: older, heavier, taller. Age zero is a baby, so children are inside the model. Anny is openly licensed, under Apache 2.0 and CC0. But the only Anny dataset, AnnyOne, is synthetic. On the left you see one 3DPW person: the SMPL label and my converted Anny label of the same frame."
+   "notes": "Here is the difference between the two body models. SMPL is used in most earlier work and in the 3DPW labels. It has 24 joints, and its shape is ten statistical coefficients without a direct meaning. Children need a separate model. Anny has 163 bones and eleven named shape values, such as age, gender and weight. So a prediction is easy to read, and age zero is a baby. Anny is openly licensed. On the left is one 3DPW person: the SMPL label and my converted Anny label of the same frame."
   },
   {
    "src": 3,
@@ -304,6 +362,63 @@
      "our external reference, the released baseline, is NAVER’s released Anny checkpoint"
     ]
    ]
+  },
+  {
+   "new": true,
+   "part": "main",
+   "id": "contributions",
+   "title": "My contributions",
+   "elements": [
+    {
+     "t": "message",
+     "text": "What I took over, and what I built on top of it"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 5.3,
+     "h": 3.72,
+     "head": "Taken over",
+     "align": "l",
+     "size": 16,
+     "body": [
+      "Multi-HMR architecture and code",
+      "DINOv2 ViT-L and ViT-B backbones with weights from NAVER's released checkpoints",
+      "Anny body model and package (NAVER LABS Europe)",
+      "Datasets: AnnyOne, 3DPW, Relative Human",
+      "MediaPipe Pose landmark detector"
+     ]
+    },
+    {
+     "t": "card",
+     "x": 6.15,
+     "y": 2.95,
+     "w": 6.58,
+     "h": 3.72,
+     "head": "Built in this thesis",
+     "align": "l",
+     "size": 16,
+     "body": [
+      "1  SMPL-to-Anny converter and the independent label check",
+      "2  Anny output head and its targets; teacher corrections; student with projector, head transfer and distillation",
+      "3  Training and evaluation pipeline with one protocol, ablations and sensitivity runs",
+      "4  Video: temporal filter and landmark alignment"
+     ]
+    },
+    {
+     "t": "text",
+     "text": "AI assistants (Claude, Codex) were used under my direction for code, debugging, analysis and drafting (thesis p. ii).",
+     "x": 0.6,
+     "y": 6.75,
+     "w": 11.5,
+     "h": 0.4,
+     "size": 14,
+     "color": "526779"
+    }
+   ],
+   "numbers": [],
+   "notes": "This slide separates what I took over from what I built. I took over the Multi-HMR architecture and code, the DINOv2 backbones from NAVER's released checkpoints, the Anny body model, the datasets and the MediaPipe landmark detector. I built the converter and its check, the Anny head and its targets, the teacher corrections, the student set-up, the evaluation with its ablations, and the video steps. I used AI assistants under my direction for code, debugging, analysis scripts and drafting, as the thesis declares. The corner tag on the next slides names the contribution."
   },
   {
    "src": 14,
@@ -379,14 +494,15 @@
      "macro:DataRHValPeople"
     ]
    ],
-   "notes": "I use three data sources. AnnyOne is synthetic, with exact Anny labels for pose, shape and camera. I train on 579,860 images. The last 100 images, with 222 people, are my synthetic test set, the holdout. It has no children. The second source is 3DPW, real video. Its labels describe SMPL bodies, so I converted them to Anny. Each training batch takes 70 percent AnnyOne and 30 percent converted 3DPW. The 3DPW test split, 8,190 images, is never used for training. The validation images are used only to monitor training and for the sensitivity analysis. The third source is Relative Human: real photographs, often crowded and with children. They have boxes, an age group and a gender, but no 3D bodies. I use them only for evaluation."
+   "notes": "I use three data sources. AnnyOne is synthetic, with exact Anny labels. I train on 579,860 images, and the last 100 images are my synthetic test set, the holdout. It has no children. 3DPW is real video with SMPL labels, which I converted to Anny. Each batch takes 70 percent AnnyOne and 30 percent converted 3DPW. The 3DPW test split is never used for training. Relative Human has real, often crowded photographs with age groups and gender, but no 3D bodies. I use it only for evaluation."
   },
   {
    "src": 15,
    "part": "main",
    "id": "labels_steps",
    "changes": [
-    "Title shortened to 'How the 3DPW labels were converted' (the old title did not fit its box or repeated on three slides)."
+    "Title shortened to 'How the 3DPW labels were converted' (the old title did not fit its box or repeated on three slides).",
+    "Small teal tag in the top right corner: 'Contribution 1: real-image labels'."
    ],
    "numbers": [],
    "notes_keep": true,
@@ -396,7 +512,8 @@
      "shape": "Title 1",
      "text": "How the 3DPW labels were converted"
     }
-   ]
+   ],
+   "contribution": "Contribution 1: real-image labels"
   },
   {
    "src": 17,
@@ -405,7 +522,8 @@
    "changes": [
     "Line added under the result: what the converted labels cannot constrain (gender from 3DPW, age fixed at 0.55, 8 constant shape values, hands and upper neck at rest).",
     "Speaker notes added (the slide had none).",
-    "Title shortened to 'Converted labels on a real frame' (the old title did not fit its box or repeated on three slides)."
+    "Title shortened to 'Converted labels on a real frame' (the old title did not fit its box or repeated on three slides).",
+    "Small teal tag in the top right corner: 'Contribution 1: real-image labels'."
    ],
    "elements": [
     {
@@ -433,14 +551,15 @@
      "macro:DataConstantCount"
     ]
    ],
-   "notes": "This answers the first research question. Here is one converted test label: the image, the original SMPL label, and my Anny label. A separate check reads the finished label files and compares them with 3DPW. The median joint gap is 14.1 millimetres. This check also found three real defects in my first label set, for example a reversed gender. I fixed them before training the teacher. But the labels have clear limits. Joints cannot tell age or weight. So gender comes from the 3DPW metadata, age is fixed at 0.55, an adult value, and eight shape values are the same for every person. The hands and the upper neck stay at rest. So the real labels can teach pose, height and proportions, but not age.",
+   "notes": "Here is one converted test label: the image, the SMPL label and my Anny label. An independent check compares the finished label files with 3DPW. The median joint gap is 14.1 millimetres. This check also found three defects in my first label set, for example a reversed gender, and I fixed them before training. The labels have limits. Joints cannot tell age or weight. So gender comes from 3DPW, age is fixed at 0.55, and eight shape values are the same for everybody. The real labels teach pose, height and proportions, but not age.",
    "ops": [
     {
      "op": "set_text",
      "shape": "Title 1",
      "text": "Converted labels on a real frame"
     }
-   ]
+   ],
+   "contribution": "Contribution 1: real-image labels"
   },
   {
    "new": true,
@@ -597,14 +716,16 @@
      "macro:FinalPVE"
     ]
    ],
-   "notes": "The teacher is a ViT-L model. It is fine-tuned on AnnyOne and converted 3DPW, with two corrections. I found both by diagnostic experiments. First, depth. The network places the mesh by its head joint, but the training targets were built at the pelvis. So every body was placed too far from the camera. I now build the targets at the head. Second, the neck. Two neck bones were turned by about half a turn, and the neck skin became very thin. A fixed rotation per bone corrects this, also for two hand bones. The table compares the teacher with the same training without the corrections. The root error falls from 1402 to 728 millimetres, and the neck and the fingers are fixed. PVE hardly changes. That is expected, because PVE aligns the pelvis first and does not see depth."
+   "notes": "The teacher is a ViT-L model, fine-tuned on AnnyOne and converted 3DPW, with two corrections found by diagnostic experiments. First, the mesh hangs from the head joint, but the targets were built at the pelvis, so every body was placed too far away. Now the targets are at the head. Second, two neck bones and two hand bones were turned by half a turn; one fixed rotation per bone corrects them. The table is also an ablation: the same training without the corrections. Root error, neck and fingers improve clearly. PVE hardly changes, because it aligns the pelvis first.",
+   "contribution": "Contribution 2: compact system"
   },
   {
    "src": 5,
    "part": "main",
    "id": "st_arch",
    "changes": [
-    "Line added under the diagram: the student's cost against the teacher (3.14x fewer parameters, 3.19x fewer FLOPs, 2.10x faster)."
+    "Line added under the diagram: the student's cost against the teacher (3.14x fewer parameters, 3.19x fewer FLOPs, 2.10x faster).",
+    "Small teal tag in the top right corner: 'Contribution 2: compact system'."
    ],
    "elements": [
     {
@@ -647,68 +768,19 @@
      "At deployment the teacher is removed, but the projector stays because the student heads need its output.",
      "At deployment the teacher is removed, but the projector stays because the student heads need its output.\n-The result: 3.14 times fewer parameters, 3.19 times fewer FLOPs, and 2.10 times faster on the same GPU."
     ]
-   ]
-  },
-  {
-   "src": 7,
-   "part": "main",
-   "id": "losses",
-   "changes": [],
-   "numbers": [],
-   "notes_keep": true
+   ],
+   "contribution": "Contribution 2: compact system"
   },
   {
    "src": 10,
    "part": "main",
    "id": "metrics",
-   "changes": [],
-   "numbers": [],
-   "notes_keep": true
-  },
-  {
-   "src": 11,
-   "part": "main",
-   "id": "photo",
    "changes": [
-    "Picture made smaller to make room for a message line and a caption.",
-    "Message line added: both models find all three people.",
-    "Caption added: no ground truth; the image label 'Original Multi-HMR-Anny (NAVER)' is the released baseline.",
-    "Speaker notes added (the slide had none)."
-   ],
-   "ops": [
-    {
-     "op": "set_text",
-     "shape": "Title 1",
-     "text": "Results: a real photograph"
-    },
-    {
-     "op": "move",
-     "shape": "Picture 4",
-     "x": 1.3,
-     "y": 2.95,
-     "w": 10.73,
-     "h": 3.92
-    }
-   ],
-   "elements": [
-    {
-     "t": "message",
-     "text": "On a real stage photo, the student and the released baseline both find all three singers"
-    },
-    {
-     "t": "text",
-     "text": "No ground truth: the student runs on a real photo; this does not show equal accuracy. Right: released baseline.",
-     "x": 0.6,
-     "y": 6.9,
-     "w": 11.5,
-     "h": 0.45,
-     "size": 15,
-     "color": "526779",
-     "align": "c"
-    }
+    "Small teal tag in the top right corner: 'Contribution 3: evaluation'."
    ],
    "numbers": [],
-   "notes": "Here is one real photograph from outside 3DPW: three singers on a stage. On the left is the input. In the middle is my student, on the right the released baseline. Both find all three people. Both place a body with the hands on the hips over each singer. The baseline's bodies look slightly larger. This photo has no ground truth. So it only shows that the student works on a real photograph. It does not show that the student is as accurate as the baseline. For accuracy we need the numbers on the next slide."
+   "notes_keep": true,
+   "contribution": "Contribution 3: evaluation"
   },
   {
    "src": 12,
@@ -719,7 +791,8 @@
     "Model names: 'Teacher (Final, ViT-L)' -> 'Teacher (ViT-L)' (run name removed); 'Original NAVER baseline' -> 'Released baseline'.",
     "3DPW recall '99.0%' / '97.0%' -> '99%' / '97%', the rounding of thesis Table 5.1.",
     "Rows made lower; message line and a fairness box added (different training data, baseline holdout value potentially in-sample, a lower PVE does not show a better architecture).",
-    "Speaker notes rewritten: 'improves PVE and joint accuracy over the original baseline' -> 'has a lower PVE and MPJPE than the released baseline', plus the fairness caveat."
+    "Speaker notes rewritten: 'improves PVE and joint accuracy over the original baseline' -> 'has a lower PVE and MPJPE than the released baseline', plus the fairness caveat.",
+    "Small teal tag in the top right corner: 'Contribution 3: evaluation'."
    ],
    "ops": [
     {
@@ -886,7 +959,8 @@
      "macro:NAVERRecallThreeDPW"
     ]
    ],
-   "notes": "This is the main result. The teacher has the lowest errors on 3DPW: 89.0 millimetres PVE. The student reaches 110.1. The released baseline from NAVER reaches 126.9. So on 3DPW the student has a lower PVE and MPJPE than the released baseline, although its aligned surface error, PA-PVE, is slightly worse: 71.8 against 68.8. Its main advantage over the teacher is lower computational cost. I want to be clear about fairness. This is not a fair comparison of architectures. My models were trained on converted 3DPW labels, made by the same converter as the test labels. The baseline never saw them. On the synthetic holdout the bias goes the other way. The baseline was trained on the AnnyOne release, which contains my 100 holdout images. So its 60.3 may be in-sample. A lower PVE here does not show a better architecture."
+   "notes": "This is the main result. On converted 3DPW the teacher reaches 89.0 millimetres PVE, the student 110.1, and the released baseline 126.9. So on 3DPW the student has a lower PVE than the baseline, but a slightly higher PA-PVE. This is not a fair comparison of architectures. My models were trained on converted 3DPW, the baseline was not. And the baseline was trained on the AnnyOne release, which contains my holdout images, so its 60.3 may be in-sample. A lower PVE does not show a better architecture.",
+   "contribution": "Contribution 3: evaluation"
   },
   {
    "new": true,
@@ -1042,7 +1116,8 @@
      "macro:NAVERParams"
     ]
    ],
-   "notes": "Here is accuracy against cost. On the left, each point is one model: the number of parameters against the 3DPW error. Lower and further left is better. The student is much smaller, but its error is higher than the teacher's. The dotted line is the 95 percent retention threshold for 3DPW, 93.7 millimetres. The student is at 110.1, so it misses it. I fixed this rule before training: the student's error may be at most the teacher's error divided by 0.95, and it must be cheaper. The table shows that the student misses every error threshold, on both test sets. It meets only the recall and the cost thresholds. So I cannot say that the student keeps the teacher's accuracy. It is a smaller and faster model with a clear accuracy gap."
+   "notes": "Here is accuracy against cost. Each point is one model: its parameters against its 3DPW error. The student is 3.14 times smaller than the teacher, but less accurate. Before training I fixed a rule: the student's error may be at most the teacher's error divided by 0.95, and it must be cheaper. The student misses every error threshold on both test sets. It meets only the recall and cost thresholds. So the student is smaller and faster, with a clear accuracy gap.",
+   "contribution": "Contribution 3: evaluation"
   },
   {
    "new": true,
@@ -1186,7 +1261,8 @@
      "macro:AblNoTeachDiffTP"
     ]
    ],
-   "notes": "This ablation separates the two ways the teacher reaches the student. All rows are ViT-B models with the same data and schedule. The first two rows are the student and a repeat run of the same setting. They show how much two identical runs differ. The third row keeps the copied teacher heads, but switches off both distillation losses. Its errors are the same as the student's, within the run-to-run difference. The last row has no teacher at all. It is 6.6 millimetres worse in 3DPW PVE and 11.6 in MPJPE. So the teacher clearly helps, but through the transferred heads. The distillation losses add no measurable further effect in this configuration. This is one run per model and one setting. It is not a statement about distillation in general."
+   "notes": "Which part of the teacher helps? All rows are ViT-B models with the same data and schedule. The first two rows are the student and a repeat run; they show the run-to-run difference. The third row keeps the copied heads but switches off both distillation losses: the errors stay the same. The last row has no teacher at all: 6.6 millimetres worse in 3DPW PVE. So the teacher helps through its transferred heads. The distillation losses add no measurable further effect here. This is one run per model and one setting, not a statement about distillation in general.",
+   "contribution": "Contribution 3: evaluation"
   },
   {
    "new": true,
@@ -1351,7 +1427,8 @@
      "macro:SwSixteenVal"
     ]
    ],
-   "notes": "Maybe the gap comes from my fixed settings. So I tested two of them, as sensitivity analyses, on the 3DPW validation images. On the left is the temperature of the feature loss. I trained five students with temperatures from 1 to 16. Their validation PVE differs by only 2.6 millimetres. Two runs with the same temperature, four, already differ by 1.5 millimetres. So the temperature does not matter much here. On the right is the training length. With 60 instead of 30 epochs, the synthetic holdout improves a lot, from 119.6 to 107.7. But on real 3DPW nothing changes: 110.1 against 110.9 on the test set. I did not change any setting after these runs. Choosing the 60-epoch model because of its holdout value would be selection on the test set."
+   "notes": "Maybe my fixed settings cause the gap, so I tested two of them on validation data. Five temperatures change the validation PVE by only 2.6 millimetres, while two identical runs already differ by 1.5. Training for 60 instead of 30 epochs improves the synthetic holdout a lot, but not 3DPW: 110.1 against 110.9 on the test set. I changed no setting after these runs. Picking the 60-epoch model for its holdout value would be selection on the test set.",
+   "contribution": "Contribution 3: evaluation"
   },
   {
    "new": true,
@@ -1442,7 +1519,8 @@
      "macro:CrowdNinePlusImages"
     ]
    ],
-   "notes": "The third research question is about crowds. AnnyOne and 3DPW have only a few people per image. So I used Relative Human, which has crowded real photographs. The chart shows the teacher's recall, split by the number of labelled people in the image. With two people, the teacher finds 78.5 percent. With five to eight people, 56.6 percent. With nine or more, only 45.3 percent. So recall falls steadily as the crowd grows. The single-person group has only 21 images, so I do not read much into it. What I did not test: occlusion with 3D labels, the body accuracy of the people found in crowds, and the crowd split for the student. In the submitted thesis, this is a teacher result only."
+   "notes": "For several people I used Relative Human, because the other test sets have only a few people per image. The chart shows the teacher's recall by the number of people. With two people it finds 78.5 percent, with nine or more only 45.3 percent. So recall falls steadily as the crowd grows. I did not test occlusion with 3D labels, body accuracy in crowds, or the crowd split for the student.",
+   "contribution": "Contribution 3: evaluation"
   },
   {
    "new": true,
@@ -1498,14 +1576,14 @@
     {
      "t": "text",
      "text": [
-      "Gender 0 = male, 1 = female; AUC 0.5 = chance.",
-      "Men still get mid-range gender values."
+      "Gender 0 = male, 1 = female; AUC 0.5 = chance. Men still get mid-range gender values.",
+      "Shape-mask ablation: both masked teachers fail the gender rule fixed in advance (49.3 % and 47.4 % < 60 %); backup."
      ],
      "x": 0.6,
      "y": 5.6,
      "w": 6.0,
      "h": 1.4,
-     "size": 17,
+     "size": 16,
      "color": "20374B"
     },
     {
@@ -1615,9 +1693,22 @@
     [
      "0.570",
      "file:docs/thesis/data/rh_summary_student.txt"
+    ],
+    [
+     "49.3",
+     "macro:RHGenderMasked"
+    ],
+    [
+     "47.4",
+     "macro:RHGenderPartial"
+    ],
+    [
+     "60",
+     "thesis"
     ]
    ],
-   "notes": "Anny can describe children, but can the network recognise them in real photographs? On Relative Human, the teacher is better than the initial model. Gender accuracy rises from 46.5 to 64.2 percent. The child-versus-adult AUC rises from 0.606 to 0.719. Half of the babies now get a child-shaped body. But this is not reliable. Men still get a gender value of about 0.55, in the middle. A likely reason is that the synthetic training labels contain no fully male body. The box on the right is a result I obtained after I submitted the thesis, so it is not in the thesis. I evaluated the student in the same way. The student finds people slightly more often than the teacher. But it separates children less well, and its predicted gender does not separate men from women. So the teacher's shape gains do not transfer to the student."
+   "notes": "Can the network recognise children and gender in real photos? The teacher is better than the initial model: gender accuracy 64.2 instead of 46.5 percent, and the child-versus-adult AUC 0.719 instead of 0.606. But it is not reliable: men still get a gender value of about 0.55. The shape-mask ablation failed my gender rule, so I kept this teacher. The box on the right is a result I got after submitting the thesis. The student finds people slightly more often, but it separates children less well, and its gender does not separate men from women.",
+   "contribution": "Contribution 3: evaluation"
   },
   {
    "src": 18,
@@ -1626,7 +1717,8 @@
    "changes": [
     "Video made smaller; two small tables added below it: speed (model inference against per-frame time with preprocessing) and smoothness (raw against filtered), with the statement that nothing is end-to-end and no real-time claim is made.",
     "Notes: typo 'We it reduce the sudden size changes.' -> 'It reduces the sudden size changes.'; one paragraph on speed and the missing real-time claim added.",
-    "Title shortened to 'Video: temporal filtering' (the old title did not fit its box or repeated on three slides)."
+    "Title shortened to 'Video: temporal filtering' (the old title did not fit its box or repeated on three slides).",
+    "Small teal tag in the top right corner: 'Contribution 4: video pipeline'."
    ],
    "ops": [
     {
@@ -1795,82 +1887,98 @@
     ],
     [
      "The baseline panel lets us visually compare both models on the same frames.",
-     "The baseline panel lets us visually compare both models on the same frames.\nThe tables give the numbers. The filter lowers the joint acceleration from 38.0 to 10.5. This is smoothness, not accuracy: the clip has no ground truth. For speed, model inference runs at 18.3 frames per second for the student and 8.5 for the baseline, on one A40. The landmark pass and video input and output were not timed, so I make no real-time claim."
+     "The baseline panel lets us visually compare both models on the same frames.\nThe filter lowers the joint acceleration from 38.0 to 10.5, which is smoothness, not accuracy. The pipeline was not timed end to end, so I make no real-time claim."
     ]
-   ]
+   ],
+   "contribution": "Contribution 4: video pipeline"
   },
   {
    "new": true,
    "part": "main",
-   "id": "limits",
-   "title": "Limitations",
+   "id": "notsolved",
+   "title": "What was not solved, and why",
    "elements": [
     {
-     "t": "message",
-     "text": "The evidence is limited by small test data, single runs and the lack of a fair baseline"
-    },
-    {
-     "t": "card",
+     "t": "table",
      "x": 0.6,
-     "y": 3.0,
-     "w": 3.88,
-     "h": 1.95,
-     "head": "Small synthetic test set",
-     "body": "100 images, no children; also the training monitor"
+     "y": 2.5,
+     "w": 12.13,
+     "cols": [
+      2.4,
+      5.9,
+      3.8
+     ],
+     "row_h": 0.6,
+     "size": 14,
+     "rows": [
+      [
+       "Not solved",
+       "Why (as the thesis gives it)",
+       "What would solve it"
+      ],
+      [
+       "Student misses the 95 % thresholds",
+       "not identified; longer training and other temperatures ruled out; backbone size, 3DPW share, teacher's error: hypothesis, not tested",
+       "other distillation targets; more real images per batch"
+      ],
+      [
+       "Distillation losses add no measurable effect",
+       "not investigated; one loss weighting, one feature layer, one schedule tried",
+       "other feature layers or weights; separate head copy, freeze and bone correction"
+      ],
+      [
+       "No fair baseline comparison",
+       "no baseline trained on the same data; the released one may have seen the holdout",
+       "the released baseline fine-tuned on the same converted 3DPW"
+      ],
+      [
+       "Children and gender on real photos",
+       "hypothesis, not tested: AnnyOne gender labels span only 0.38–0.82; constant age in the converted labels",
+       "age-group labels, body measurements or Anny fits on real photos"
+      ],
+      [
+       "Occlusion and crowded scenes",
+       "not investigated: no occlusion or crowd benchmark with 3D labels was used",
+       "not addressed in the thesis"
+      ],
+      [
+       "Depth still compressed (slope 0.42)",
+       "cause not identified; one image leaves size and distance ambiguous",
+       "not addressed in the thesis"
+      ]
+     ],
+     "head_h": 0.42
     },
     {
-     "t": "card",
-     "x": 4.72,
-     "y": 3.0,
-     "w": 3.88,
-     "h": 1.95,
-     "head": "Converted 3DPW labels",
-     "body": "not measured; not comparable with published results"
-    },
-    {
-     "t": "card",
-     "x": 8.85,
-     "y": 3.0,
-     "w": 3.88,
-     "h": 1.95,
-     "head": "No fair baseline",
-     "body": "no baseline trained on the same data"
-    },
-    {
-     "t": "card",
+     "t": "text",
+     "text": "Further limits (small holdout, converted labels, single runs): backup.",
      "x": 0.6,
-     "y": 5.12,
-     "w": 3.88,
-     "h": 1.95,
-     "head": "Single runs",
-     "body": "the ablation tests one configuration"
-    },
-    {
-     "t": "card",
-     "x": 4.72,
-     "y": 5.12,
-     "w": 3.88,
-     "h": 1.95,
-     "head": "Teacher-only analyses",
-     "body": "shape and crowd recall on real photos, in the thesis"
-    },
-    {
-     "t": "card",
-     "x": 8.85,
-     "y": 5.12,
-     "w": 3.88,
-     "h": 1.95,
-     "head": "Depth and video",
-     "body": "depth compressed; one clip; no real-time claim"
+     "y": 6.98,
+     "w": 10.0,
+     "h": 0.4,
+     "size": 14,
+     "color": "526779"
     }
    ],
    "numbers": [
     [
-     "100",
-     "macro:DataHoldoutImages"
+     "95",
+     "macro:BgNinetyFive"
+    ],
+    [
+     "0.38",
+     "macro:HoldGenderLabelMin"
+    ],
+    [
+     "0.82",
+     "macro:HoldGenderLabelMax"
+    ],
+    [
+     "0.42",
+     "macro:FinalSlope"
     ]
    ],
-   "notes": "These are the limitations, from my own thesis. First, the synthetic test set is small: 100 images, no children, and the same images were also used to monitor training. Second, the 3DPW labels are converted, not measured. They are fine for comparing my models, but not with published numbers. Third, no baseline was trained on the same data, so I cannot compare architectures fairly. Fourth, every model was trained once, and the ablation tests only one configuration. Fifth, in the submitted thesis, body shape and crowd recall on real photographs were measured for the teacher only. Sixth, the predicted depth is compressed: the teacher's depth grows by only about 0.42 metres per metre of true depth. And the video result is one clip, without a real-time claim."
+   "notes": "This table shows what I did not solve, and why, as far as the thesis can say. The student misses the thresholds. Longer training and other temperatures do not explain it; the other causes are untested hypotheses. Why the distillation losses add nothing was not investigated. A fair comparison needs the released baseline fine-tuned on my data. For children and gender I have only hypotheses, for example that the synthetic labels contain no fully male body. Occlusion and crowds were not investigated. Why depth stays compressed is unknown. The right column is what would solve each point, where the thesis names it."
   },
   {
    "src": 19,
@@ -1962,7 +2070,7 @@
      "macro:CrowdFinalNinePlusRec"
     ]
    ],
-   "notes": "To conclude, here are short answers to my four questions. One: converting 3DPW to Anny works. The joints are close to 3DPW, but eight shape values stay constant, so the labels cannot teach age or weight. Two: the student is 3.14 times smaller and 2.10 times faster, but it misses the 95 percent retention thresholds. The teacher helps it through the copied heads; the distillation losses added no measurable further effect in my setting. Three: the teacher's recall falls as crowds grow, from 78.5 to 45.3 percent. Four: on video, the filter and the alignment make the output steadier, but without ground truth and without a real-time claim. The next experiment I would run is a fair baseline: the released model fine-tuned on the same converted data. Thank you. I am happy to answer your questions."
+   "notes": "To conclude, one answer per question. One: converting 3DPW to Anny works, with a 14.1 millimetre median joint gap, but eight shape values stay constant. Two: the student is 3.14 times smaller and 2.10 times faster, but it misses the 95 percent thresholds. The teacher helps through its copied heads; the distillation losses added no measurable effect. Three: the teacher's recall falls from 78.5 to 45.3 percent as crowds grow. Four: on video the output becomes steadier, without ground truth and without a real-time claim. My next experiment would be the released baseline fine-tuned on the same data. Thank you."
   },
   {
    "new": true,
@@ -1985,6 +2093,135 @@
    ],
    "numbers": [],
    "notes": "Backup slides follow. I show them only if a question needs them."
+  },
+  {
+   "src": 7,
+   "part": "backup",
+   "id": "losses",
+   "changes": [
+    "Moved to the backup part to keep the main talk at 22 slides (supervisor's points of 1 Dec)."
+   ],
+   "numbers": [],
+   "notes_keep": true
+  },
+  {
+   "src": 11,
+   "part": "backup",
+   "id": "photo",
+   "changes": [
+    "Moved to the backup part to keep the main talk at 22 slides (supervisor's points of 1 Dec).",
+    "Picture made smaller to make room for a message line and a caption.",
+    "Message line added: both models find all three people.",
+    "Caption added: no ground truth; the image label 'Original Multi-HMR-Anny (NAVER)' is the released baseline.",
+    "Speaker notes added (the slide had none)."
+   ],
+   "ops": [
+    {
+     "op": "set_text",
+     "shape": "Title 1",
+     "text": "Results: a real photograph"
+    },
+    {
+     "op": "move",
+     "shape": "Picture 4",
+     "x": 1.3,
+     "y": 2.95,
+     "w": 10.73,
+     "h": 3.92
+    }
+   ],
+   "elements": [
+    {
+     "t": "message",
+     "text": "On a real stage photo, the student and the released baseline both find all three singers"
+    },
+    {
+     "t": "text",
+     "text": "No ground truth: the student runs on a real photo; this does not show equal accuracy. Right: released baseline.",
+     "x": 0.6,
+     "y": 6.9,
+     "w": 11.5,
+     "h": 0.45,
+     "size": 15,
+     "color": "526779",
+     "align": "c"
+    }
+   ],
+   "numbers": [],
+   "notes": "Here is one real photograph from outside 3DPW: three singers on a stage. On the left is the input. In the middle is my student, on the right the released baseline. Both find all three people. Both place a body with the hands on the hips over each singer. The baseline's bodies look slightly larger. This photo has no ground truth. So it only shows that the student works on a real photograph. It does not show that the student is as accurate as the baseline. For accuracy we need the numbers on the next slide."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "limits",
+   "title": "Backup: further limitations",
+   "elements": [
+    {
+     "t": "message",
+     "text": "The evidence is limited by small test data, single runs and the lack of a fair baseline"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 3.0,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Small synthetic test set",
+     "body": "100 images, no children; also the training monitor"
+    },
+    {
+     "t": "card",
+     "x": 4.72,
+     "y": 3.0,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Converted 3DPW labels",
+     "body": "not measured; not comparable with published results"
+    },
+    {
+     "t": "card",
+     "x": 8.85,
+     "y": 3.0,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "No fair baseline",
+     "body": "no baseline trained on the same data"
+    },
+    {
+     "t": "card",
+     "x": 0.6,
+     "y": 5.12,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Single runs",
+     "body": "the ablation tests one configuration"
+    },
+    {
+     "t": "card",
+     "x": 4.72,
+     "y": 5.12,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Teacher-only analyses",
+     "body": "shape and crowd recall on real photos, in the thesis"
+    },
+    {
+     "t": "card",
+     "x": 8.85,
+     "y": 5.12,
+     "w": 3.88,
+     "h": 1.95,
+     "head": "Depth and video",
+     "body": "depth compressed; one clip; no real-time claim"
+    }
+   ],
+   "numbers": [
+    [
+     "100",
+     "macro:DataHoldoutImages"
+    ]
+   ],
+   "notes": "These are further limitations from the thesis. The synthetic test set is small, has no children, and was also the training monitor. The 3DPW labels are converted, not measured. No baseline was trained on the same data. Each model was trained once. Shape and crowd recall on real photos were measured for the teacher only in the thesis. Depth is compressed, and the video is one clip, with no real-time claim."
   },
   {
    "src": 4,
@@ -2186,6 +2423,150 @@
     ]
    ],
    "notes": "This is the full cost table, for a 672-pixel image, batch size one and one person. The student and the teacher were timed in the same job on one L40S GPU. The student has 3.14 times fewer parameters, 3.19 times fewer FLOPs, and is 2.10 times faster. The released baseline was not timed in that benchmark, and its FLOPs count only the backbone, so its total is higher. The only speed comparison with the baseline is the walking video on one A40: there the student's model inference was 2.16 times faster. Please compare times only within one GPU."
+  },
+  {
+   "new": true,
+   "part": "backup",
+   "id": "b_mask",
+   "title": "Backup: shape-mask ablation",
+   "elements": [
+    {
+     "t": "message",
+     "text": "Leaving the constant 3DPW shape values out of the loss lost the gender gain"
+    },
+    {
+     "t": "table",
+     "x": 0.6,
+     "y": 2.95,
+     "w": 12.13,
+     "cols": [
+      3.4,
+      1.7,
+      1.9,
+      2.0,
+      1.3
+     ],
+     "row_h": 0.46,
+     "size": 15,
+     "rows": [
+      [
+       "",
+       "Teacher",
+       "Full shape mask",
+       "Partial shape mask",
+       "Rule"
+      ],
+      [
+       "Masked 3DPW shape values",
+       "none",
+       "8 (age + 7)",
+       "7 (age kept)",
+       ""
+      ],
+      [
+       "3DPW test PVE (mm)",
+       "89.0",
+       "91.1",
+       "89.9",
+       ""
+      ],
+      [
+       "Gender accuracy, Relative Human (%)",
+       "64.2",
+       "49.3",
+       "47.4",
+       "≥ 60"
+      ],
+      [
+       "Child-vs-adult AUC",
+       "0.719",
+       "0.708",
+       "0.727",
+       "≥ 0.7"
+      ],
+      [
+       "Muscle spread, demo images",
+       "0.04",
+       "0.06",
+       "n/m",
+       "> 0.08"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "text": "The rule was fixed before the first masked run. Both masked models fail on gender, so the teacher without mask was kept. Why gender falls is open.",
+     "x": 0.6,
+     "y": 5.95,
+     "w": 12.13,
+     "h": 1.0,
+     "size": 17,
+     "color": "20374B"
+    }
+   ],
+   "numbers": [
+    [
+     "8",
+     "macro:DataConstantCount"
+    ],
+    [
+     "89.0",
+     "macro:FinalThreeDPW"
+    ],
+    [
+     "91.1",
+     "macro:FinalMaskedThreeDPW"
+    ],
+    [
+     "89.9",
+     "macro:FinalPartialThreeDPW"
+    ],
+    [
+     "64.2",
+     "macro:RHGenderFinal"
+    ],
+    [
+     "49.3",
+     "macro:RHGenderMasked"
+    ],
+    [
+     "47.4",
+     "macro:RHGenderPartial"
+    ],
+    [
+     "60",
+     "thesis"
+    ],
+    [
+     "0.719",
+     "macro:RHAUCFinal"
+    ],
+    [
+     "0.708",
+     "macro:RHAUCMasked"
+    ],
+    [
+     "0.727",
+     "macro:RHAUCPartial"
+    ],
+    [
+     "0.7",
+     "thesis"
+    ],
+    [
+     "0.04",
+     "macro:SpreadMuscleFinal"
+    ],
+    [
+     "0.06",
+     "macro:SpreadMuscleMasked"
+    ],
+    [
+     "0.08",
+     "macro:SpreadRuleThreshold"
+    ]
+   ],
+   "notes": "The converted labels hold eight constant shape values. So I tested two teachers that leave them out of the shape loss for 3DPW people. Before the first run I fixed a rule: gender accuracy at least 60 percent, child-versus-adult AUC at least 0.7, and a muscle and weight spread above 0.08. Both masked models fail on gender, and the full mask also fails on muscle spread. So I kept the teacher without mask. Why gender falls under the masks is still open."
   },
   {
    "new": true,

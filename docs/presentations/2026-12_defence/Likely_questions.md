@@ -1,169 +1,210 @@
 # Likely examiner questions
 
-Fifteen questions the reviewers are likely to ask, each with a short, honest answer in plain words and the part of the
-submitted thesis (`docs/thesis/thesis_draft_2026-11-13.pdf`) that backs it. Numbers are those of the thesis. Slide
-numbers refer to `Najib_defence.pptx`.
+These are the questions the reviewers are most likely to ask, sorted into three groups: Method, Experimental design
+and Results. Each answer is two or three sentences in plain words. Under each answer is the section of the submitted
+thesis (`docs/thesis/thesis_draft_2026-11-13.pdf`) that backs it. All numbers come from that thesis. Slide numbers
+refer to `Najib_defence.pptx`.
 
-## 1. The distillation losses show no measurable effect. Why, and what is your student then?
+## Method
 
-The ablation (Table 5.4) trained a ViT-B model with the copied teacher heads but without both distillation losses. Its
-errors equal the student's within the run-to-run difference: 3DPW PVE 110.0 against 110.1 mm, holdout PVE 118.2
-against 117.1 mm for the repeat run. Without any teacher, the model is 6.6 mm worse in 3DPW PVE and 11.6 mm in MPJPE.
-So the measurable benefit comes through the transferred heads (with their warm-up freeze and the teacher's bone
-correction in training), not through the losses. The feature loss does what it should, it aligns the features (term
-13.0 with the loss against 306.0 without), but that does not lower the error. The student is therefore best described
-as a ViT-B model that inherits the teacher's heads and is trained with additional distillation losses that, in this
-configuration, add nothing measurable. I tested one loss weighting, one feature layer and one schedule, one run each,
-so this is not a statement about distillation in general. Head copy, freeze and bone correction were not separated.
+### M1. What was your own work, what came from Multi-HMR, and what was the role of AI tools?
 
-*Thesis: Section 5.3, Table 5.4; Section 6.1 (compact reconstruction); Section 6.3 (distillation ablation).*
-
-## 2. Why does the student miss the 95 % retention thresholds?
-
-I do not know the cause; the thesis names untested candidates: the smaller backbone, the share of 3DPW images per batch,
-and the teacher's own 3DPW error. What I did test does not close the gap: 60 instead of 30 epochs leaves the 3DPW test
-PVE at 110.9 against 110.1 mm, and five temperatures change the validation PVE by only 2.6 mm. The student's PVE is
-1.62 times the teacher's on the holdout and 1.24 times on 3DPW. The thresholds were fixed before training, and I report
-the miss as it is (slide 15).
-
-*Thesis: Sections 5.2.2 and 5.4, Tables 5.3, 5.5 and 5.6; Section 6.1.*
-
-## 3. Is the comparison with the released baseline fair?
-
-No, and the thesis says so. It compares complete trained systems, not architectures. On 3DPW the bias favours my
-models: they were trained on 3DPW training sequences labelled by the same converter as the test labels, the baseline
-was not. On the AnnyOne holdout the bias goes the other way: the baseline was trained on the AnnyOne release, which
-contains my 100 holdout images, so its 60.3 mm is potentially in-sample. The only like-for-like pair is the baseline
-and my initial model, neither of which saw 3DPW (126.9 against 121.8 mm). The helper-bone scoring differs too, but that
-works against my models. A lower PVE therefore does not show a better architecture; a baseline fine-tuned on the same
-data would be needed.
-
-*Thesis: Section 5.2.1; Table 5.1; Section 6.3 (baseline fairness).*
-
-## 4. Why only 100 holdout images, and why no children in them?
-
-AnnyOne has no official split. The holdout is simply the last 100 images (222 people), and I used them both as the in-training monitor and as the reported synthetic test set. They were not drawn at random, and the
-youngest person has age 0.513, so there are no children; AnnyOne itself has few young people (2.53 % below age 0.3).
-This is a real weakness: the holdout supports no broad generalisation claim. A larger, randomly drawn and age-balanced
-holdout is listed as future work. Children are only examined on Relative Human, which has no 3D labels.
-
-*Thesis: Sections 3.1 and 3.7; Section 5.1 (selection protocol); Section 7.2.*
-
-## 5. Why were the hyperparameters fixed beforehand, and what does the validation sweep show?
-
-To avoid choosing settings on the test set. The temperature T = 4 and the loss weights came from my earlier ViT-S
-distillation runs, the 30 epochs from the compute budget, and I always use the last checkpoint. The 60-epoch run and the
-temperature sweep were trained afterwards as sensitivity analyses and judged on the 300 3DPW validation images. The
-five temperatures span 2.6 mm (85.2 at T = 8 to 87.7 at T = 2), while two runs with T = 4 differ by 1.5 mm, so the
-choice of T hardly matters. Longer training lowers the synthetic holdout error but not the real one. Neither analysis
-changed a setting. Caveat: the holdout also served as the training monitor, and the teacher was chosen over its masked
-variants on Relative Human, so neither set is a sealed test set.
-
-*Thesis: Sections 4.6 and 5.1; Section 5.4, Table 5.5; Appendix H.7.*
-
-## 6. Is the system real-time?
-
-I make no real-time claim. On one NVIDIA A40 the student's model inference runs at 18.3 FPS (54.5 ms per frame) and the
-released baseline at 8.5 FPS. With image preprocessing and output transfer, the student takes 64.9 ms per frame (15.4
-FPS); with filtering and alignment 87.8 ms (11.4 FPS). The offline landmark extraction (MediaPipe on the CPU) and video
-decoding and encoding were not timed, so none of these is an end-to-end speed. The forward-pass benchmark (28.5 ms on
-an L40S, batch 1, one person) was measured differently and is not comparable with the A40 numbers.
-
-*Thesis: Sections 4.9.1 and 5.6.2, Table 5.8; Section 6.3 (timing).*
-
-## 7. What was your own work, what came from Multi-HMR, and what was the role of AI tools?
-
-From Multi-HMR and NAVER I used the architecture and code base and the pretrained backbone weights of the released
-checkpoints. On top of that, the thesis lists as my contributions the Anny output head and its target construction,
-the SMPL-to-Anny converter, the training and evaluation pipeline, the distillation set-up, and the video filter and
-alignment. AI assistants, Claude by Anthropic and Codex by OpenAI, were used under my direction for code development,
-debugging, analysis scripts and for help with drafting and revising the report; this is declared on page ii of the
-thesis. That means a large part of the code and of the text was written with their help. I decided what to build and
-which experiments to run, I ran the jobs on the cluster, checked the results and the diagnostics, and I am responsible
-for every claim and number; their provenance is recorded in the repository and in Appendix A.
+I took over the Multi-HMR architecture and code, the DINOv2 backbones with weights from NAVER's released checkpoints,
+the Anny body model and the datasets. On top of them I built the Anny output head and its targets, the SMPL-to-Anny
+converter, the training and evaluation pipeline, the distillation set-up, and the video filter and alignment. I used AI
+assistants (Claude by Anthropic, Codex by OpenAI) under my direction for code development, debugging, analysis scripts
+and help with drafting and revising, so a large part of the code and text was written with their help. I chose the
+experiments, ran and checked them, and I am responsible for every number.
 
 *Thesis: Section 1.3; "Use of AI tools" (page ii); Appendix A.*
 
-## 8. What failed, in particular depth placement and the neck, and how did you find the causes?
+### M2. Why does head transfer help when the distillation losses do not?
 
-Three failures were visible: thin necks, curled fingers, and a boy who received an adult body. Six structural checks
-showed that the labels, the body model, the rig and the gradient path were correct, so the cause had to be in the
-targets and losses. Depth: the code places the mesh by its head joint, but the anchor targets were built at the
-pelvis; a debug print showed anchor offsets of −2 to −19 token cells against a valid ±0.5. The initial model placed all
-222 holdout people too far, which PVE could not see because it aligns the pelvises. Head targets cut the root error
-(1,402 to 728 mm between the uncorrected teacher and the teacher), but the depth slope stays at 0.42, cause unknown.
-Neck: group means of bone errors hid the fault; a per-bone dump showed neck02 at 175.6 deg and the head bone at 177.9
-deg, two half-turns that cancel for the head direction but twist the skin thin (girth 0.46). The origin of the flip is
-unknown; a fixed rotation per bone corrects it. Six training changes, among them a geodesic loss and an age-balanced
-sampler, fixed none of the failures.
+The copied heads already know how to turn teacher-like features into bodies. The projector and the 5-epoch freeze let
+the new ViT-B backbone learn to feed them, so the student starts from a working decoder. A ViT-B model without the
+teacher (fresh heads, no freeze, no teacher bone correction) is 6.6 mm worse in 3DPW PVE. Why the two losses then add
+nothing more was not investigated. The feature loss does bring the features closer (term 13.0 against 306.0), but
+the error stays the same. Head copy, freeze and bone correction were not separated either.
 
-*Thesis: Section 4.5; Section 5.7.3 and 5.7.4; Appendix F (F.1 to F.4, F.8); Section 6.2.*
+*Thesis: Sections 4.6 and 5.3, Table 5.4; Section 6.3 (distillation ablation).*
 
-## 9. How well do you handle children and gender on real photographs?
+### M3. What do the converted 3DPW labels actually constrain?
 
-Only partly, and only the teacher was analysed in the thesis. On Relative Human the teacher's gender accuracy is 64.2 %
-against 46.5 % for the initial model, and the child-versus-adult AUC is 0.719 against 0.606; 49.3 % of babies get a
-child-shaped body. But men receive a mean gender of 0.551, near the middle, probably because the AnnyOne gender labels
-span only 0.38 to 0.82, so no fully male body exists in training. Part of the lower predicted ages is likely a shift
-caused by the constant age of the converted 3DPW labels. The separation improves but is not reliable. A result for the
-student obtained after submission is shown, tagged as such, on slide 19 and is not part of the thesis.
+They come from fitting Anny to 24 joints. So they constrain the pose of the root and 18 bones, plus height and
+proportions. Gender comes from 3DPW, age is fixed at 0.55 and seven other shape values at 0.5, so 8 shape values are
+the same for everybody. The upper neck and the hands are at rest. The labels cannot teach or test children, and errors
+against them are not comparable with published 3DPW results.
 
-*Thesis: Sections 5.7.6 and 5.7.7, Table 5.10; Appendix F.6 and H.2; Section 6.3.*
+*Thesis: Sections 3.3 and 3.7.*
 
-## 10. What would your next experiment be?
+### M4. Why can the converted labels be trusted?
 
-Fine-tune the released baseline on the same converted 3DPW data. That separates the effect of the training data from
-the effect of architecture and distillation, which my comparison cannot do. Next, separate head copy, warm-up freeze
-and the teacher's bone correction, to see which part carries the teacher's benefit, and try other distillation targets
-and more real images per batch. For video, run the filter and alignment on the 3DPW test sequences, where labels exist.
-Repeated runs and a larger random holdout with children would show which differences are real.
+A separate check reads the finished label files and compares them with 3DPW's own joints, surface and 2D keypoints. On
+the corrected labels the median joint gap is 14.1 mm (21.1 mm at the 95th percentile), and no sampled two-person image
+misses an actor. Two warnings remain: limb ratios differ (forearm 0.948, thigh 1.064), and 3.2 % of people have one
+joint more than 100 mm off, mostly at the hip, plausibly because SMPL and Anny place these joints differently. The
+check samples images, so it cannot prove that every label is right. It did find three real defects in the first
+label set, and those were fixed.
 
-*Thesis: Section 7.2.*
+*Thesis: Section 3.5, Table 3.2; Appendix G.2, Tables G.2 and G.3.*
 
-## 11. What do the converted 3DPW labels actually constrain?
+### M5. What failed, in particular depth placement and the neck, and how did you find the causes?
 
-They are fitted to 24 joints, so they constrain the pose of the root and 18 bones, plus height and proportions. Gender
-comes from the 3DPW metadata; age is fixed at 0.55 and seven other shape values at 0.5, so 8 phenotypes are the same for
-every person. neck02, neck03 and head stay at identity and all hands are at rest. The joints lie a median 14.1 mm from
-3DPW's own joints (21.1 mm at the 95th percentile). The labels can neither teach nor test children, and 3DPW errors
-measured against them are not comparable with published 3DPW results.
+Six structural checks showed that labels, body model, rig and gradients were correct, so I looked at targets and
+losses. For depth, the mesh hangs from the head joint but the anchor targets were built at the pelvis, so every body
+was placed too far away. PVE could not see this, because it aligns the pelvises first. For the neck, a dump of every
+bone showed neck02 and the head turned by about half a turn each. A fixed rotation per bone corrects it, but the
+origin of the flip is still unknown, and so is why the depth slope stays at 0.42.
 
-*Thesis: Sections 3.3 to 3.5 and 3.7, Table 3.2; Appendix G.*
+*Thesis: Section 4.5; Appendix F (F.2 to F.4, F.8); Section 5.7.3.*
 
-## 12. PVE hardly changed with your corrections. Why should we believe they matter?
-
-PVE first moves the predicted pelvis onto the true one, so it cannot see placement: the root error fell from 1,402 to
-728 mm while PVE changed only from 77.4 to 73.7 mm, a gap within run-to-run variation. Local changes are diluted too:
-the neck-skin error fell from 27.7 to 11.0 mm, but the 171 neck vertices are worth only about 0.2 mm of whole-body
-PVE. That is why I judged the corrections with root error, drawn size, bone angles and neck girth, and why the thesis
-reports detection, accuracy, stability and speed separately.
-
-*Thesis: Section 6.2; Section 5.7.1, Table 5.9.*
-
-## 13. Every model was trained once. How do you know a difference is real?
-
-I do not have confidence intervals. As a yardstick: two identical short pilot runs differed by 7.6 mm PVE, and the two
-students trained with T = 4 differ by 2.5 mm on the holdout, 0.0 mm on 3DPW and 1.5 mm on the 3DPW validation images.
-So I do not interpret differences of a few millimetres. The findings I rely on are much larger than that: 6.6 mm (3DPW
-PVE) and 11.6 mm (MPJPE) for the model without teacher, the halved root error, and neck02 from 175.8 to 4.8 deg (uncorrected teacher against teacher).
-
-*Thesis: Section 4.8 (run-to-run variation); Appendix F.7, Table F.7.*
-
-## 14. Why a ViT-B student and not something smaller?
+### M6. Why a ViT-B student and not something smaller?
 
 The released SMPL-X Multi-HMR checkpoints show that a ViT-B is about as accurate as a ViT-L on 3DPW (94.0 against
-94.1 mm PVE) and faster (43 against 74 ms on a V100), which made ViT-B a reasonable student. NAVER also released a
-Multi-HMR ViT-B already trained for mesh recovery, which initialises the student. Earlier ViT-S students are documented
-in Appendix E; they are not the reported model. Note that those SMPL-X errors are not comparable with my Anny errors.
+94.1 mm) and faster (43 against 74 ms on a V100). NAVER also released a Multi-HMR ViT-B already trained for mesh
+recovery, which initialises the student. Earlier ViT-S students are in Appendix E. They are not the reported model.
 
 *Thesis: Section 2.3; Section 4.7.1; Appendix E.*
 
-## 15. The converted labels hold constant shape values. Why did you keep the teacher without a shape mask?
+### M7. The converted labels hold constant shape values. Why did you keep the teacher without a shape mask?
 
-I tested two masked teachers that leave the constant values out of the shape loss for 3DPW people. Before the first
-masked run I fixed a replacement rule: gender accuracy at least 60 %, child-versus-adult AUC at least 0.7 and a muscle
-and weight spread above 0.08 on the demo images. Both masked models failed the gender threshold (49.3 % and 47.4 %),
-because both sexes moved above 0.5, and the full mask also failed the muscle spread (0.06). So the teacher without mask
-was kept. Body errors stayed close to the teacher's in all three. Why gender falls under the masks is still open.
+I tested two teachers that leave the constant values out of the shape loss for 3DPW people. Before the first run I
+fixed a rule: gender accuracy at least 60 %, child-versus-adult AUC at least 0.7, and shape spread above 0.08. Both
+masked teachers failed on gender (49.3 % and 47.4 %), so I kept the teacher without mask. Why gender falls under the
+masks is still open.
 
 *Thesis: Section 4.4; Section 5.7.7, Table 5.11; Appendix H.6.*
+
+## Experimental design
+
+### E1. Is the comparison with the released baseline fair?
+
+No. It compares complete trained systems, not architectures. My models were trained on 3DPW sequences converted by the
+same converter as the test labels; the baseline was not. In the other direction, the baseline was trained on the
+AnnyOne release, which contains my holdout, so its 60.3 mm may be in-sample. A lower PVE therefore does not show a
+better architecture.
+
+*Thesis: Section 5.2.1; Table 5.1; Section 6.3.*
+
+### E2. What would change if the released baseline were fine-tuned on the same data?
+
+Then data and architecture would no longer be mixed up. Any remaining gap between that model and my teacher or
+student would come from architecture and training, not from the converted 3DPW labels. This is the first future-work
+item of the thesis, and it was not run, so I cannot say which way the result would go.
+
+*Thesis: Section 7.2 (accuracy at reduced cost); Section 5.2.1.*
+
+### E3. Why only 100 holdout images, and why no children in them?
+
+AnnyOne has no official split. The holdout is simply its last 100 images (222 people), not a random sample. The youngest
+person has age 0.513, and AnnyOne itself has few young people (2.53 % below age 0.3). This is a real weakness. A
+larger, random and age-balanced holdout is future work, and children are only studied on Relative Human.
+
+*Thesis: Sections 3.1 and 3.7; Section 7.2.*
+
+### E4. Why is the holdout also the training monitor, and what does that do to the numbers?
+
+The same 100 images were scored during training and then reported as the synthetic test set. The teacher's two
+corrections were also adopted on diagnostics measured on them. So the holdout is not a sealed test set. Its numbers
+can be slightly optimistic for the choices made on it, and they support no broad generalisation claim. The student's
+settings were not chosen on it: they were fixed before training, and the last checkpoint is always used.
+
+*Thesis: Section 5.1 (model-selection protocol); Section 3.7.*
+
+### E5. Why were the hyperparameters fixed beforehand, and what does the validation sweep show?
+
+Fixing them avoids choosing settings on the test set. The 60-epoch run and the temperature sweep came afterwards as
+sensitivity analyses and were judged on the 300 3DPW validation images. The five temperatures differ by only 2.6 mm,
+and two identical runs already differ by 1.5 mm. Longer training helps the synthetic holdout but not 3DPW, so no
+setting was changed.
+
+*Thesis: Section 5.1; Section 5.4, Table 5.5.*
+
+### E6. Why 30 epochs and T = 4?
+
+T = 4 and the distillation weights were taken over from my earlier ViT-S distillation runs, and the 30 epochs were set
+by the compute budget. Neither was tuned on test data. The sensitivity runs suggest that neither choice explains the
+real-image gap.
+
+*Thesis: Section 4.6 (choice of temperature and schedule); Section 5.1; Section 5.4.*
+
+### E7. Why only one run per setting, and how did you estimate the variation?
+
+Each training run is expensive, and the code sets no seed, so every model was trained once and there are no
+confidence intervals. As a yardstick I have two identical short pilots, which differed by 7.6 mm PVE. I also have two
+students with T = 4, which differ by 2.5 mm on the holdout, 0.0 mm on 3DPW and 1.5 mm on 3DPW validation. So I do not
+interpret differences of a few millimetres. Only larger gaps, such as the 6.6 mm of the model without teacher, are read
+as real.
+
+*Thesis: Section 4.8 (run-to-run variation); Appendix F.7, Table F.7.*
+
+### E8. What exactly does the 95 % threshold measure, and who set it?
+
+It requires each student error to be at most the teacher's error divided by 0.95, and the student to have fewer
+parameters, fewer FLOPs and a faster forward pass. The rule fixed before training covers PVE and MPJPE on both test
+sets and the three cost measures. The thesis records that it was fixed before training but not who proposed it: it
+comes from the thesis task set with my supervisor ("95 % of the larger model's metrics";
+`docs/notes/thesis_requirements_plan.md`). Say this as it was.
+
+*Thesis: Section 4.7.2; Table 5.3.*
+
+## Results
+
+### R1. The distillation losses show no measurable effect. What is your student then?
+
+Without both losses but with the copied heads, the errors equal the student's within the run-to-run difference: 3DPW
+PVE 110.0 against 110.1 mm. So the student is best described as a ViT-B model that inherits the teacher's heads. It is
+trained with additional distillation losses that, in this configuration, add nothing measurable. This holds for one
+loss weighting, one feature layer and one schedule, and is not a statement about distillation in general.
+
+*Thesis: Section 5.3, Table 5.4; Section 6.1; Section 6.3.*
+
+### R2. Why does the student miss the 95 % retention thresholds?
+
+The cause was not identified. Longer training and other temperatures do not close the gap; the smaller backbone, the
+3DPW share per batch and the teacher's own 3DPW error are named as possible causes but were not tested. The student's
+PVE is 1.62 times the teacher's on the holdout and 1.24 times on 3DPW.
+
+*Thesis: Sections 5.2.2 and 5.4; Section 6.1.*
+
+### R3. Is the system real-time?
+
+I make no real-time claim. On one NVIDIA A40 the student's model inference runs at 18.3 FPS, and 11.4 FPS with
+preprocessing, filtering and alignment. The landmark extraction and video input and output were not timed, so none of
+these is an end-to-end speed.
+
+*Thesis: Sections 4.9.1 and 5.6.2, Table 5.8; Section 6.3 (timing).*
+
+### R4. How well do you handle children and gender on real photographs?
+
+Only partly, and the thesis analyses the teacher only. Its gender accuracy is 64.2 % against 46.5 % for the initial
+model, and its child-versus-adult AUC is 0.719 against 0.606. But men get a mean gender of 0.551. A likely reason,
+not tested, is that the AnnyOne gender labels span only 0.38 to 0.82. A result for the student obtained after
+submission is on slide 19, tagged as such.
+
+*Thesis: Sections 5.7.6 and 5.7.7, Table 5.10; Appendix H.2.*
+
+### R5. Recall falls in crowds. Why, and what about occlusion?
+
+The teacher's recall falls from 78.5 % with two people to 45.3 % with nine or more. The cause was not analysed. No
+occlusion or crowd benchmark with 3D labels was used, and recall was not split by visibility. So I can only report the
+trend, not explain it.
+
+*Thesis: Section 5.5, Table 5.7; Section 6.3.*
+
+### R6. PVE hardly changed with your corrections. Why should we believe they matter?
+
+PVE aligns the pelvises first, so it cannot see placement. The root error fell from 1,402 to 728 mm while PVE moved
+only from 77.4 to 73.7 mm. The neck vertices are worth only about 0.2 mm of whole-body PVE. That is why I judged the
+corrections by root error, drawn size, bone angles and neck girth.
+
+*Thesis: Section 6.2; Table 5.9.*
+
+### R7. What would your next experiment be?
+
+I would fine-tune the released baseline on the same converted 3DPW data, to separate the effect of the data from
+architecture and distillation. Next, I would separate head copy, warm-up freeze and bone correction, and try other
+distillation targets and more real images per batch. Repeated runs and a larger random holdout with children would
+show which differences are real.
+
+*Thesis: Section 7.2.*

@@ -4,9 +4,9 @@ Muhammad Saad Najib, *Multi-Person Human Mesh Recovery with the Anny Body Model*
 
 ## Slide 1: Multi-Person Human Mesh Recovery with the Anny Body Model
 
-*main, kept from the supervisor presentation (its slide 1); 94 words, about 45 s.*
+*main, kept from the supervisor presentation (its slide 1); 55 words, about 30 s.*
 
-Good morning, and thank you for coming. My name is Muhammad Saad Najib. Today I present my master's thesis: Multi-Person Human Mesh Recovery with the Anny Body Model. My reviewers are Professor Stricker and Saif Ullah Khan. The talk takes about twenty minutes. First I explain the problem and my four research questions. Then the data, the teacher, the student, and the results. I will also show clearly what did not work and what I cannot claim. At the end I answer the four questions. I have backup slides for details, so please ask.
+Good morning, and thank you for coming. I am Muhammad Saad Najib, and I present my master's thesis on multi-person human mesh recovery with the Anny body model. I will explain the problem and the research gap, my questions and what I built, the results and ablations, and what I could not solve, and why.
 
 ## Slide 2: Problem statement
 
@@ -19,19 +19,25 @@ Synthetic images have exact labels: These pictures are made by a computer, so we
 
 . Large models are expensive to run, and models trained on synthetic images can struggle with real photos. We therefore train a smaller student model using a larger teacher model, aiming to make predictions faster while keeping as much accuracy as possible.
 
-## Slide 3: Research questions
+## Slide 3: Research gap
 
-*main, new; 127 words, about 65 s.*
+*main, new; 89 words, about 45 s.*
 
-These are my four research questions, in the order of the thesis. The first is about labels. 3DPW is a real video dataset, but its labels are in the SMPL body model. Can I convert them to Anny, and what do the converted labels really tell the network? The second is the main question. I train a small ViT-B student from a large ViT-L teacher. How much smaller and faster is it? How much accuracy does it lose? And what does distillation contribute? The third question is about crowds: how does detection recall change with the number of people in the image? The fourth is about video. The student works frame by frame. Do a temporal filter and an alignment to 2D landmarks make its output steadier?
+What exactly is missing? First, real labels. 3DPW is the standard real-world benchmark, but its labels are SMPL bodies. No real images with Anny labels exist, and no tool converts them directly. Second, the model. NAVER's released Multi-HMR-Anny already predicts Anny bodies for several people in one pass. But it was not trained on 3DPW, and it is large: 380.94 million parameters. Third, real photographs. Anny can represent a child, but that does not mean a network recognises one. This must be measured, and so must recall in crowds.
 
-## Slide 4: SMPL and Anny
+## Slide 4: Research questions and components
 
-*main, new; 131 words, about 65 s.*
+*main, new; 84 words, about 40 s.*
 
-Here is the difference between the two body models. SMPL is used in most earlier work and in the 3DPW labels. It has 24 joints. Its shape is ten statistical coefficients, learned from scans of adults. These numbers have no direct meaning, and children need a separate model. Anny has 163 bones for the whole body, including face and fingers. Its shape is eleven named values, such as age, gender, height and weight. So a prediction is easy to read: older, heavier, taller. Age zero is a baby, so children are inside the model. Anny is openly licensed, under Apache 2.0 and CC0. But the only Anny dataset, AnnyOne, is synthetic. On the left you see one 3DPW person: the SMPL label and my converted Anny label of the same frame.
+Here are my four research questions, each next to the part I built to answer it. One, real-image labels: a converter from SMPL to Anny and an independent label check. Two, a compact model: a ViT-L teacher with two corrections, and a ViT-B student that gets the teacher's heads and two distillation losses; an ablation separates the two. Three, several people: recall by crowd size on Relative Human. Four, video: a temporal filter and a landmark alignment. The conclusion answers the same four questions.
 
-## Slide 5: Baseline model architecture (Multi-HMR)
+## Slide 5: SMPL and Anny
+
+*main, new; 92 words, about 45 s.*
+
+Here is the difference between the two body models. SMPL is used in most earlier work and in the 3DPW labels. It has 24 joints, and its shape is ten statistical coefficients without a direct meaning. Children need a separate model. Anny has 163 bones and eleven named shape values, such as age, gender and weight. So a prediction is easy to read, and age zero is a baby. Anny is openly licensed. On the left is one 3DPW person: the SMPL label and my converted Anny label of the same frame.
+
+## Slide 6: Baseline model architecture (Multi-HMR)
 
 *main, kept from the supervisor presentation (its slide 3); 134 words, about 65 s.*
 
@@ -39,13 +45,19 @@ This is the baseline pipeline. The RGB image is resized and padded to the model 
 
 Camera information tells the model which direction each image location points into 3D space
 
-## Slide 6: Dataset
+## Slide 7: My contributions
 
-*main, kept from the supervisor presentation (its slide 14); 127 words, about 65 s.*
+*main, new; 93 words, about 45 s.*
 
-I use three data sources. AnnyOne is synthetic, with exact Anny labels for pose, shape and camera. I train on 579,860 images. The last 100 images, with 222 people, are my synthetic test set, the holdout. It has no children. The second source is 3DPW, real video. Its labels describe SMPL bodies, so I converted them to Anny. Each training batch takes 70 percent AnnyOne and 30 percent converted 3DPW. The 3DPW test split, 8,190 images, is never used for training. The validation images are used only to monitor training and for the sensitivity analysis. The third source is Relative Human: real photographs, often crowded and with children. They have boxes, an age group and a gender, but no 3D bodies. I use them only for evaluation.
+This slide separates what I took over from what I built. I took over the Multi-HMR architecture and code, the DINOv2 backbones from NAVER's released checkpoints, the Anny body model, the datasets and the MediaPipe landmark detector. I built the converter and its check, the Anny head and its targets, the teacher corrections, the student set-up, the evaluation with its ablations, and the video steps. I used AI assistants under my direction for code, debugging, analysis scripts and drafting, as the thesis declares. The corner tag on the next slides names the contribution.
 
-## Slide 7: How the 3DPW labels were converted
+## Slide 8: Dataset
+
+*main, kept from the supervisor presentation (its slide 14); 87 words, about 45 s.*
+
+I use three data sources. AnnyOne is synthetic, with exact Anny labels. I train on 579,860 images, and the last 100 images are my synthetic test set, the holdout. It has no children. 3DPW is real video with SMPL labels, which I converted to Anny. Each batch takes 70 percent AnnyOne and 30 percent converted 3DPW. The 3DPW test split is never used for training. Relative Human has real, often crowded photographs with age groups and gender, but no 3D bodies. I use it only for evaluation.
+
+## Slide 9: How the 3DPW labels were converted
 
 *main, kept from the supervisor presentation (its slide 15); 109 words, about 55 s.*
 
@@ -64,19 +76,19 @@ Age Fixed at 0.55, an adult reference value.
 Muscle, weight and remaining shape controls Kept at their default value of 0.5.
 The algorithm repeatedly changes the fitted values, measures the joint mismatch, and tries to reduce it.
 
-## Slide 8: Converted labels on a real frame
+## Slide 10: Converted labels on a real frame
 
-*main, kept from the supervisor presentation (its slide 17); 125 words, about 60 s.*
+*main, kept from the supervisor presentation (its slide 17); 94 words, about 45 s.*
 
-This answers the first research question. Here is one converted test label: the image, the original SMPL label, and my Anny label. A separate check reads the finished label files and compares them with 3DPW. The median joint gap is 14.1 millimetres. This check also found three real defects in my first label set, for example a reversed gender. I fixed them before training the teacher. But the labels have clear limits. Joints cannot tell age or weight. So gender comes from the 3DPW metadata, age is fixed at 0.55, an adult value, and eight shape values are the same for every person. The hands and the upper neck stay at rest. So the real labels can teach pose, height and proportions, but not age.
+Here is one converted test label: the image, the SMPL label and my Anny label. An independent check compares the finished label files with 3DPW. The median joint gap is 14.1 millimetres. This check also found three defects in my first label set, for example a reversed gender, and I fixed them before training. The labels have limits. Joints cannot tell age or weight. So gender comes from 3DPW, age is fixed at 0.55, and eight shape values are the same for everybody. The real labels teach pose, height and proportions, but not age.
 
-## Slide 9: Teacher corrections
+## Slide 11: Teacher corrections
 
-*main, new; 139 words, about 70 s.*
+*main, new; 99 words, about 50 s.*
 
-The teacher is a ViT-L model. It is fine-tuned on AnnyOne and converted 3DPW, with two corrections. I found both by diagnostic experiments. First, depth. The network places the mesh by its head joint, but the training targets were built at the pelvis. So every body was placed too far from the camera. I now build the targets at the head. Second, the neck. Two neck bones were turned by about half a turn, and the neck skin became very thin. A fixed rotation per bone corrects this, also for two hand bones. The table compares the teacher with the same training without the corrections. The root error falls from 1402 to 728 millimetres, and the neck and the fingers are fixed. PVE hardly changes. That is expected, because PVE aligns the pelvis first and does not see depth.
+The teacher is a ViT-L model, fine-tuned on AnnyOne and converted 3DPW, with two corrections found by diagnostic experiments. First, the mesh hangs from the head joint, but the targets were built at the pelvis, so every body was placed too far away. Now the targets are at the head. Second, two neck bones and two hand bones were turned by half a turn; one fixed rotation per bone corrects them. The table is also an ablation: the same training without the corrections. Root error, neck and fingers improve clearly. PVE hardly changes, because it aligns the pelvis first.
 
-## Slide 10: student - teacher Architecture
+## Slide 12: student - teacher Architecture
 
 *main, kept from the supervisor presentation (its slide 5); 139 words, about 70 s.*
 
@@ -90,19 +102,7 @@ Both branches receive the same image and camera information. The larger teacher 
 -At deployment the teacher is removed, but the projector stays because the student heads need its output.
 -The result: 3.14 times fewer parameters, 3.19 times fewer FLOPs, and 2.10 times faster on the same GPU.
 
-## Slide 11: Training Losses: What the Model Learns
-
-*main, kept from the supervisor presentation (its slide 7); 100 words, about 50 s.*
-
-A loss is a numerical penalty for a mismatch during training. Here the penalties measure several different parts of the prediction. 
-Detection and offset losses help find people and locate their anchors.
-Pose and shape losses compare the predicted body parameters with their labels. 
-Depth and translation losses teach camera-space placement. 
-The three-dimensional joint and vertex losses compare bodies after moving each pelvis to the origin, so they measure body geometry without absolute translation.
-The two-dimensional losses project the body back onto the image and measure alignment there. 
-The student receives all these supervised terms plus the two teacher-guidance terms.
-
-## Slide 12: EVALUATION METRICS
+## Slide 13: EVALUATION METRICS
 
 *main, kept from the supervisor presentation (its slide 10); 157 words, about 80 s.*
 
@@ -124,73 +124,67 @@ For example, finding 9 out of 10 labelled people gives 90% recall. Higher is bet
 Latency / model cost:
 the typical measured time to process one input, in milliseconds. Lower is better.
 
-## Slide 13: Results: a real photograph
-
-*main, kept from the supervisor presentation (its slide 11); 96 words, about 50 s.*
-
-Here is one real photograph from outside 3DPW: three singers on a stage. On the left is the input. In the middle is my student, on the right the released baseline. Both find all three people. Both place a body with the hands on the hips over each singer. The baseline's bodies look slightly larger. This photo has no ground truth. So it only shows that the student works on a real photograph. It does not show that the student is as accurate as the baseline. For accuracy we need the numbers on the next slide.
-
 ## Slide 14: Results: accuracy
 
-*main, kept from the supervisor presentation (its slide 12); 141 words, about 70 s.*
+*main, kept from the supervisor presentation (its slide 12); 87 words, about 45 s.*
 
-This is the main result. The teacher has the lowest errors on 3DPW: 89.0 millimetres PVE. The student reaches 110.1. The released baseline from NAVER reaches 126.9. So on 3DPW the student has a lower PVE and MPJPE than the released baseline, although its aligned surface error, PA-PVE, is slightly worse: 71.8 against 68.8. Its main advantage over the teacher is lower computational cost. I want to be clear about fairness. This is not a fair comparison of architectures. My models were trained on converted 3DPW labels, made by the same converter as the test labels. The baseline never saw them. On the synthetic holdout the bias goes the other way. The baseline was trained on the AnnyOne release, which contains my 100 holdout images. So its 60.3 may be in-sample. A lower PVE here does not show a better architecture.
+This is the main result. On converted 3DPW the teacher reaches 89.0 millimetres PVE, the student 110.1, and the released baseline 126.9. So on 3DPW the student has a lower PVE than the baseline, but a slightly higher PA-PVE. This is not a fair comparison of architectures. My models were trained on converted 3DPW, the baseline was not. And the baseline was trained on the AnnyOne release, which contains my holdout images, so its 60.3 may be in-sample. A lower PVE does not show a better architecture.
 
 ## Slide 15: Results: accuracy against cost
 
-*main, new; 132 words, about 65 s.*
+*main, new; 82 words, about 40 s.*
 
-Here is accuracy against cost. On the left, each point is one model: the number of parameters against the 3DPW error. Lower and further left is better. The student is much smaller, but its error is higher than the teacher's. The dotted line is the 95 percent retention threshold for 3DPW, 93.7 millimetres. The student is at 110.1, so it misses it. I fixed this rule before training: the student's error may be at most the teacher's error divided by 0.95, and it must be cheaper. The table shows that the student misses every error threshold, on both test sets. It meets only the recall and the cost thresholds. So I cannot say that the student keeps the teacher's accuracy. It is a smaller and faster model with a clear accuracy gap.
+Here is accuracy against cost. Each point is one model: its parameters against its 3DPW error. The student is 3.14 times smaller than the teacher, but less accurate. Before training I fixed a rule: the student's error may be at most the teacher's error divided by 0.95, and it must be cheaper. The student misses every error threshold on both test sets. It meets only the recall and cost thresholds. So the student is smaller and faster, with a clear accuracy gap.
 
 ## Slide 16: Ablation: what the teacher contributes
 
-*main, new; 130 words, about 65 s.*
+*main, new; 98 words, about 50 s.*
 
-This ablation separates the two ways the teacher reaches the student. All rows are ViT-B models with the same data and schedule. The first two rows are the student and a repeat run of the same setting. They show how much two identical runs differ. The third row keeps the copied teacher heads, but switches off both distillation losses. Its errors are the same as the student's, within the run-to-run difference. The last row has no teacher at all. It is 6.6 millimetres worse in 3DPW PVE and 11.6 in MPJPE. So the teacher clearly helps, but through the transferred heads. The distillation losses add no measurable further effect in this configuration. This is one run per model and one setting. It is not a statement about distillation in general.
+Which part of the teacher helps? All rows are ViT-B models with the same data and schedule. The first two rows are the student and a repeat run; they show the run-to-run difference. The third row keeps the copied heads but switches off both distillation losses: the errors stay the same. The last row has no teacher at all: 6.6 millimetres worse in 3DPW PVE. So the teacher helps through its transferred heads. The distillation losses add no measurable further effect here. This is one run per model and one setting, not a statement about distillation in general.
 
 ## Slide 17: Sensitivity on validation data
 
-*main, new; 131 words, about 65 s.*
+*main, new; 79 words, about 40 s.*
 
-Maybe the gap comes from my fixed settings. So I tested two of them, as sensitivity analyses, on the 3DPW validation images. On the left is the temperature of the feature loss. I trained five students with temperatures from 1 to 16. Their validation PVE differs by only 2.6 millimetres. Two runs with the same temperature, four, already differ by 1.5 millimetres. So the temperature does not matter much here. On the right is the training length. With 60 instead of 30 epochs, the synthetic holdout improves a lot, from 119.6 to 107.7. But on real 3DPW nothing changes: 110.1 against 110.9 on the test set. I did not change any setting after these runs. Choosing the 60-epoch model because of its holdout value would be selection on the test set.
+Maybe my fixed settings cause the gap, so I tested two of them on validation data. Five temperatures change the validation PVE by only 2.6 millimetres, while two identical runs already differ by 1.5. Training for 60 instead of 30 epochs improves the synthetic holdout a lot, but not 3DPW: 110.1 against 110.9 on the test set. I changed no setting after these runs. Picking the 60-epoch model for its holdout value would be selection on the test set.
 
 ## Slide 18: Several people per image
 
-*main, new; 123 words, about 60 s.*
+*main, new; 71 words, about 35 s.*
 
-The third research question is about crowds. AnnyOne and 3DPW have only a few people per image. So I used Relative Human, which has crowded real photographs. The chart shows the teacher's recall, split by the number of labelled people in the image. With two people, the teacher finds 78.5 percent. With five to eight people, 56.6 percent. With nine or more, only 45.3 percent. So recall falls steadily as the crowd grows. The single-person group has only 21 images, so I do not read much into it. What I did not test: occlusion with 3D labels, the body accuracy of the people found in crowds, and the crowd split for the student. In the submitted thesis, this is a teacher result only.
+For several people I used Relative Human, because the other test sets have only a few people per image. The chart shows the teacher's recall by the number of people. With two people it finds 78.5 percent, with nine or more only 45.3 percent. So recall falls steadily as the crowd grows. I did not test occlusion with 3D labels, body accuracy in crowds, or the crowd split for the student.
 
 ## Slide 19: Body shape on real photographs
 
-*main, new; 147 words, about 75 s.*
+*main, new; 95 words, about 50 s.*
 
-Anny can describe children, but can the network recognise them in real photographs? On Relative Human, the teacher is better than the initial model. Gender accuracy rises from 46.5 to 64.2 percent. The child-versus-adult AUC rises from 0.606 to 0.719. Half of the babies now get a child-shaped body. But this is not reliable. Men still get a gender value of about 0.55, in the middle. A likely reason is that the synthetic training labels contain no fully male body. The box on the right is a result I obtained after I submitted the thesis, so it is not in the thesis. I evaluated the student in the same way. The student finds people slightly more often than the teacher. But it separates children less well, and its predicted gender does not separate men from women. So the teacher's shape gains do not transfer to the student.
+Can the network recognise children and gender in real photos? The teacher is better than the initial model: gender accuracy 64.2 instead of 46.5 percent, and the child-versus-adult AUC 0.719 instead of 0.606. But it is not reliable: men still get a gender value of about 0.55. The shape-mask ablation failed my gender rule, so I kept this teacher. The box on the right is a result I got after submitting the thesis. The student finds people slightly more often, but it separates children less well, and its gender does not separate men from women.
 
 ## Slide 20: Video: temporal filtering
 
-*main, kept from the supervisor presentation (its slide 18); 148 words, about 75 s.*
+*main, kept from the supervisor presentation (its slide 18); 113 words, about 55 s.*
 
 The video shows the same walking sequence in five panels, from left to right: the original video, the student’s raw prediction, the smoothed student prediction, the aligned student prediction, and the original Multi-HMR baseline.
 The raw student mesh sometimes extends beyond the person. Temporal smoothing makes its movement steadier, while landmark alignment improves its position and apparent size so it follows the person more closely. It reduces the sudden size changes.
 The baseline panel lets us visually compare both models on the same frames.
-The tables give the numbers. The filter lowers the joint acceleration from 38.0 to 10.5. This is smoothness, not accuracy: the clip has no ground truth. For speed, model inference runs at 18.3 frames per second for the student and 8.5 for the baseline, on one A40. The landmark pass and video input and output were not timed, so I make no real-time claim.
+The filter lowers the joint acceleration from 38.0 to 10.5, which is smoothness, not accuracy. The pipeline was not timed end to end, so I make no real-time claim.
 
 -------------------------------
 The student first predicts a body for each frame. We track the person and use an exponential moving average, which blends the current prediction with previous predictions. We smooth the bone rotations, body-shape parameters and 3D position. Rotations are blended carefully to keep them valid, and we rebuild the mesh through the Anny body model.
 We then use MediaPipe to detect shoulders, hips, knees and ankles in the image. We adjust the mesh’s position and depth so its projected joints fit those points better. Finally, we smooth the corrected depth to reduce the mesh growing and shrinking between frames.
 This adds memory across frames during inference, without retraining the student
 
-## Slide 21: Limitations
+## Slide 21: What was not solved, and why
 
-*main, new; 127 words, about 65 s.*
+*main, new; 102 words, about 50 s.*
 
-These are the limitations, from my own thesis. First, the synthetic test set is small: 100 images, no children, and the same images were also used to monitor training. Second, the 3DPW labels are converted, not measured. They are fine for comparing my models, but not with published numbers. Third, no baseline was trained on the same data, so I cannot compare architectures fairly. Fourth, every model was trained once, and the ablation tests only one configuration. Fifth, in the submitted thesis, body shape and crowd recall on real photographs were measured for the teacher only. Sixth, the predicted depth is compressed: the teacher's depth grows by only about 0.42 metres per metre of true depth. And the video result is one clip, without a real-time claim.
+This table shows what I did not solve, and why, as far as the thesis can say. The student misses the thresholds. Longer training and other temperatures do not explain it; the other causes are untested hypotheses. Why the distillation losses add nothing was not investigated. A fair comparison needs the released baseline fine-tuned on my data. For children and gender I have only hypotheses, for example that the synthetic labels contain no fully male body. Occlusion and crowds were not investigated. Why depth stays compressed is unknown. The right column is what would solve each point, where the thesis names it.
 
 ## Slide 22: Conclusion
 
-*main, kept from the supervisor presentation (its slide 19); 136 words, about 70 s.*
+*main, kept from the supervisor presentation (its slide 19); 100 words, about 50 s.*
 
-To conclude, here are short answers to my four questions. One: converting 3DPW to Anny works. The joints are close to 3DPW, but eight shape values stay constant, so the labels cannot teach age or weight. Two: the student is 3.14 times smaller and 2.10 times faster, but it misses the 95 percent retention thresholds. The teacher helps it through the copied heads; the distillation losses added no measurable further effect in my setting. Three: the teacher's recall falls as crowds grow, from 78.5 to 45.3 percent. Four: on video, the filter and the alignment make the output steadier, but without ground truth and without a real-time claim. The next experiment I would run is a fair baseline: the released model fine-tuned on the same converted data. Thank you. I am happy to answer your questions.
+To conclude, one answer per question. One: converting 3DPW to Anny works, with a 14.1 millimetre median joint gap, but eight shape values stay constant. Two: the student is 3.14 times smaller and 2.10 times faster, but it misses the 95 percent thresholds. The teacher helps through its copied heads; the distillation losses added no measurable effect. Three: the teacher's recall falls from 78.5 to 45.3 percent as crowds grow. Four: on video the output becomes steadier, without ground truth and without a real-time claim. My next experiment would be the released baseline fine-tuned on the same data. Thank you.
 
 ## Slide 23: Backup
 
@@ -198,7 +192,31 @@ To conclude, here are short answers to my four questions. One: converting 3DPW t
 
 Backup slides follow. I show them only if a question needs them.
 
-## Slide 24: Training process (knowledge distillation)
+## Slide 24: Training Losses: What the Model Learns
+
+*backup, kept from the supervisor presentation (its slide 7); 100 words, about 50 s.*
+
+A loss is a numerical penalty for a mismatch during training. Here the penalties measure several different parts of the prediction. 
+Detection and offset losses help find people and locate their anchors.
+Pose and shape losses compare the predicted body parameters with their labels. 
+Depth and translation losses teach camera-space placement. 
+The three-dimensional joint and vertex losses compare bodies after moving each pelvis to the origin, so they measure body geometry without absolute translation.
+The two-dimensional losses project the body back onto the image and measure alignment there. 
+The student receives all these supervised terms plus the two teacher-guidance terms.
+
+## Slide 25: Results: a real photograph
+
+*backup, kept from the supervisor presentation (its slide 11); 96 words, about 50 s.*
+
+Here is one real photograph from outside 3DPW: three singers on a stage. On the left is the input. In the middle is my student, on the right the released baseline. Both find all three people. Both place a body with the hands on the hips over each singer. The baseline's bodies look slightly larger. This photo has no ground truth. So it only shows that the student works on a real photograph. It does not show that the student is as accurate as the baseline. For accuracy we need the numbers on the next slide.
+
+## Slide 26: Backup: further limitations
+
+*backup, new; 71 words, about 35 s.*
+
+These are further limitations from the thesis. The synthetic test set is small, has no children, and was also the training monitor. The 3DPW labels are converted, not measured. No baseline was trained on the same data. Each model was trained once. Shape and crowd recall on real photos were measured for the teacher only in the thesis. Depth is compressed, and the video is one clip, with no real-time claim.
+
+## Slide 27: Training process (knowledge distillation)
 
 *backup, kept from the supervisor presentation (its slide 4); 104 words, about 50 s.*
 
@@ -216,7 +234,7 @@ Compare teacher and student using KL divergence. This measures how differently t
 Softening helps the student learn from smaller feature responses as well as the strongest ones. These weights describe feature patterns, rather than probabilities of body parts.
 You can say: “We soften the teacher’s and student’s features, then train the student to match the teacher’s pattern of responses.”
 
-## Slide 25: Training process of student (knowledge distillation)
+## Slide 28: Training process of student (knowledge distillation)
 
 *backup, kept from the supervisor presentation (its slide 6); 40 words, about 20 s.*
 
@@ -229,7 +247,7 @@ First 5 epochs: we freeze the heads so they keep their learned knowledge while t
 Afterward: we unfreeze the heads so the whole student can adapt together and improve its predictions.
 This helps avoid damaging the useful copied weights at the start of training.
 
-## Slide 26: Loss Functions
+## Slide 29: Loss Functions
 
 *backup, kept from the supervisor presentation (its slide 8); 266 words, about 135 s.*
 
@@ -261,7 +279,7 @@ Meaning: penalize differences between the predicted and labelled image locations
 The supervised terms combine as a weighted sum:
 Each lambda_k controls that loss’s importance. These training losses are related to evaluation metrics such as PVE, but are not identical: these geometry losses use L1 differences, whereas PVE uses Euclidean distances.
 
-## Slide 27: at inference 
+## Slide 30: at inference 
 
 *backup, kept from the supervisor presentation (its slide 9); 120 words, about 60 s.*
 
@@ -271,7 +289,7 @@ The mesh is then translated so its head anchor reaches the predicted camera-spac
 
 also During training, labels provide target parameters and geometry. At inference those targets are absent: the model must estimate everything from the image and camera information.
 
-## Slide 28: Conversion: virtual joints
+## Slide 31: Conversion: virtual joints
 
 *backup, kept from the supervisor presentation (its slide 16); 111 words, about 55 s.*
 
@@ -285,61 +303,67 @@ p=h+Qdelta: the resulting virtual point, which we compare with the SMPL joint.
 
 allowing a better comparison without changing Anny’s skeleton
 
-## Slide 29: Results: model cost
+## Slide 32: Results: model cost
 
 *backup, kept from the supervisor presentation (its slide 13); 98 words, about 50 s.*
 
 This is the full cost table, for a 672-pixel image, batch size one and one person. The student and the teacher were timed in the same job on one L40S GPU. The student has 3.14 times fewer parameters, 3.19 times fewer FLOPs, and is 2.10 times faster. The released baseline was not timed in that benchmark, and its FLOPs count only the backbone, so its total is higher. The only speed comparison with the baseline is the walking video on one A40: there the student's model inference was 2.16 times faster. Please compare times only within one GPU.
 
-## Slide 30: Backup: depth placement
+## Slide 33: Backup: shape-mask ablation
+
+*backup, new; 82 words, about 40 s.*
+
+The converted labels hold eight constant shape values. So I tested two teachers that leave them out of the shape loss for 3DPW people. Before the first run I fixed a rule: gender accuracy at least 60 percent, child-versus-adult AUC at least 0.7, and a muscle and weight spread above 0.08. Both masked models fail on gender, and the full mask also fails on muscle spread. So I kept the teacher without mask. Why gender falls under the masks is still open.
+
+## Slide 34: Backup: depth placement
 
 *backup, new; 138 words, about 70 s.*
 
 How did I find the depth fault? The initial model placed all 222 holdout people too far from the camera. PVE did not show it, because PVE puts the pelvises together first. I checked the labels, the body model and the gradients: all were correct. Then I found the cause. The code hangs the mesh from the head joint, but the training targets were built at the pelvis. In short pilots, head targets reduced the root error from about 1.1 to 1.4 metres down to 0.5 to 0.7 metres, and the head error in the image from about 60 to under 10 pixels. The chart shows the remaining problem. The slope of predicted against true depth rises only from 0.33 to 0.42. So near people are still placed too far. I do not know the cause of this.
 
-## Slide 31: Backup: neck and bone correction
+## Slide 35: Backup: neck and bone correction
 
 *backup, new; 129 words, about 65 s.*
 
 The second failure was a very thin neck. Average bone errors did not show where the problem was. So I printed the error of every neck bone. neck02 was off by 175.6 degrees, about a half turn, and the head bone too. The two half turns cancel, so the head points the right way, but the skin between them is twisted thin. The girth was only 0.46 of the true value. I tested several causes: the rig, the loss, the training settings. None explained it. So I correct the output with one constant rotation per bone, estimated on 200 training images. Without training, the neck is fixed, but the head direction gets worse. After fine-tuning with the correction, the teacher keeps the fixed neck and the head direction recovers.
 
-## Slide 32: Backup: training curves
+## Slide 36: Backup: training curves
 
 *backup, new; 91 words, about 45 s.*
 
 These are the PVE values measured every five epochs during training, for the 30-epoch student and the 60-epoch student. The blue line is the synthetic holdout. It is still falling at the end of both runs. The orange line is the 3DPW validation set. It is flat over the last part of training. So longer training helps on synthetic images but not on real images. The holdout rises between epochs 5 and 10, when the copied heads are unfrozen. Note that the holdout here is a monitor, not a validation set.
 
-## Slide 33: Backup: temperature, test set
+## Slide 37: Backup: temperature, test set
 
 *backup, new; 92 words, about 45 s.*
 
 This table gives the test-set values of the temperature runs, for completeness. I did not use them to choose the temperature. Over temperatures 1 to 8, the holdout PVE moves by about one millimetre, less than the difference between the two runs with temperature four. On 3DPW it moves by about three millimetres. No temperature comes close to the thresholds in the last row. At temperature eight the holdout recall also falls just below its threshold. The run with temperature 16 finished training, but its test evaluation failed for a technical reason.
 
-## Slide 34: Backup: shape on synthetic images
+## Slide 38: Backup: shape on synthetic images
 
 *backup, new; 81 words, about 40 s.*
 
 This chart shows how well the teacher's predicted shape values follow the labels on the synthetic holdout. Weight, gender and cup size follow best. Age and muscle follow worst. All slopes are below one, so predictions are pulled towards the middle. On synthetic images the shape head can express shape. On real photographs the bodies vary much less. Part of the cause is the gap between synthetic and real images, because the initial model shows part of this narrow spread too.
 
-## Slide 35: Backup: label-set history
+## Slide 39: Backup: label-set history
 
 *backup, new; 119 words, about 60 s.*
 
 The converter only grades its own fit, so it cannot see errors in its targets or in later steps. My independent check reads the finished label files. On the first label set it failed, with three defects. One: the gender was reversed, so every man got a female body. Two: in 407 of 960 two-person images, one actor had no label, because the two people were fitted on different frames. Three: almost a third of the training labels were missing, because image files were incomplete. Version 2.3 of the converter fixed all three. Now the check passes with two warnings, and the median joint gap fell from 18.7 to 14.1 millimetres. Earlier converter versions are listed at the bottom.
 
-## Slide 36: Backup: model names
+## Slide 40: Backup: model names
 
 *backup, new; 28 words, about 15 s.*
 
 This slide maps every model name to what it is. All names are the descriptive names of the thesis. The run identifiers are listed only in Appendix A.
 
-## Slide 37: Backup: evaluation protocols
+## Slide 41: Backup: evaluation protocols
 
 *backup, new; 99 words, about 50 s.*
 
 There are two protocols. Anny has 88 helper bones, for example in the face and toes, which an image does not show. They are not supervised. In the holdout protocol I set them to rest pose before scoring, as in my renderings. In the 3DPW protocol they are scored as the network predicts them, because the evaluation code of the training does not mask them. On the same holdout images, the 3DPW protocol gives a few millimetres more error. The released baseline masks these bones by design, so on 3DPW this difference works against my models, not for them.
 
-## Slide 38: Backup: selection protocol
+## Slide 42: Backup: selection protocol
 
 *backup, new; 107 words, about 55 s.*
 
