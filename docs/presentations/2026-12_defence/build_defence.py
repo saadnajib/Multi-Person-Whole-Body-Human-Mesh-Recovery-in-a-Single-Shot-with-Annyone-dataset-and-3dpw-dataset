@@ -277,8 +277,82 @@ def chart_pheno(w, h, el):
     return _save(fig, "chart_phenotype_correlation.png")
 
 
+
+def chart_smpl_skel(w, h, el):
+    """SMPL's 24 joints with their names (schematic T-pose; positions illustrative, as in thesis Figure 2.2b)."""
+    J = {"pelvis": (0, 0), "left_hip": (.06, -.09), "right_hip": (-.06, -.09), "spine1": (0, .11),
+         "left_knee": (.11, -.47), "right_knee": (-.11, -.47), "spine2": (0, .24), "left_ankle": (.08, -.87),
+         "right_ankle": (-.08, -.87), "spine3": (0, .30), "left_foot": (.12, -.94), "right_foot": (-.12, -.94),
+         "neck": (0, .51), "left_collar": (.08, .43), "right_collar": (-.08, .43), "head": (0, .62),
+         "left_shoulder": (.18, .45), "right_shoulder": (-.18, .45), "left_elbow": (.44, .44),
+         "right_elbow": (-.44, .44), "left_wrist": (.68, .44), "right_wrist": (-.68, .44), "left_hand": (.77, .43),
+         "right_hand": (-.77, .43)}
+    par = [-1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14, 16, 17, 18, 19, 20, 21]
+    P = list(J.values())
+    fig = plt.figure(figsize=(w, h)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_aspect("equal"); ax.axis("off")
+    for c, q in enumerate(par):
+        if q >= 0:
+            ax.plot([P[q][0], P[c][0]], [P[q][1], P[c][1]], color="#142D45", lw=2.2, zorder=1)
+    ax.add_patch(plt.Circle((0, .72), .1, fill=False, ec="#526779", lw=1.2, ls="--"))
+    for x, y in P:
+        ax.scatter(x, y, s=46, color="#C48835", edgecolor="#142D45", linewidth=1.0, zorder=3)
+    # label: (text x, text y, ha, joint, leader end x, leader end y); arm labels climb like stairs so none overlap
+    lab = {"head": (-.20, .80, "right", "head", -.18, .78), "neck": (-.20, .62, "right", "neck", -.18, .61),
+           "spine3": (-.22, .30, "right", "spine3", -.20, .30), "spine2": (-.22, .13, "right", "spine2", -.20, .14),
+           "spine1": (-.22, -.04, "right", "spine1", -.20, -.02), "pelvis": (-.22, -.21, "right", "pelvis", -.20, -.19),
+           "collar": (.14, .25, "left", "left_collar", .13, .29), "shoulder": (.16, .93, "left", "left_shoulder", .18, .86),
+           "elbow": (.42, .77, "left", "left_elbow", .44, .70), "wrist": (.66, .61, "left", "left_wrist", .68, .54),
+           "hand": (.85, .43, "left", "left_hand", .83, .43), "hip": (.22, -.12, "left", "left_hip", .20, -.11),
+           "knee": (.24, -.47, "left", "left_knee", .22, -.47), "ankle": (.22, -.78, "left", "left_ankle", .20, -.80),
+           "foot": (.24, -.98, "left", "left_foot", .22, -.97)}
+    for name, (tx, ty, ha, j, ex, ey) in lab.items():
+        jx, jy = J[j]
+        ax.plot([jx, ex], [jy, ey], color="#9aa7b3", lw=0.9, zorder=0)
+        ax.text(tx, ty, name, fontsize=14, ha=ha, va="center", color=INK_HEX)
+    ax.text(-1.5, -.62, "right side:\nthe same\n9 joints", fontsize=14, color="#526779", ha="left", va="center")
+    span = 2.12; half_w = span * w / h / 2
+    ax.set_ylim(-1.08, 1.04); ax.set_xlim(-.05 - half_w, -.05 + half_w)
+    return _save(fig, "chart_smpl_skeleton.png")
+
+
+def chart_anny_skel(w, h, el):
+    """Anny's 163-bone rest rig coloured by region (data and colours as in thesis Figure 2.2d)."""
+    import json as _json
+    from matplotlib.lines import Line2D
+    d = _json.load(open(REPO / "docs/presentations/2026-10-22_supervisor/figures/anny_rest_skeleton.json"))
+    H, reg, par, names = d["bone_heads_body_frame_m"], d["bone_region"], d["bone_parents"], d["bone_names"]
+    col = {"root": "#1f2d3d", "spine": "#0b8a8f", "neck_head": "#7b4fb0", "face": "#d4a017", "breast": "#c06c9b",
+           "arm": "#2e8b57", "hand": "#d9543f", "leg": "#3d6ecc", "toe": "#8c8c8c"}
+    lab = {"root": "root", "spine": "spine", "neck_head": "neck, head", "face": "face", "breast": "breasts",
+           "arm": "arms", "hand": "hands", "leg": "legs", "toe": "toes"}
+    cnt = d["region_counts"]
+    matched = {names.index(a) for _, a in d["smpl_to_anny_name_mapping"]}
+    CHART_INFO["anny_regions"] = dict(cnt); CHART_INFO["anny_matched"] = len(matched)
+    fig = plt.figure(figsize=(w, h))
+    sk = h * (1.24 / 1.82) / w
+    ax = fig.add_axes([0, 0, sk, 1]); ax.set_aspect("equal"); ax.axis("off")
+    for c, q in enumerate(par):
+        if q >= 0:
+            ax.plot([H[q][0], H[c][0]], [H[q][2], H[c][2]], color=col[reg[c]], lw=1.6, zorder=1)
+    for i, hd in enumerate(H):
+        if i not in matched:
+            ax.scatter(hd[0], hd[2], s=9, color=col[reg[i]], zorder=2, linewidth=0)
+    for i in matched:
+        ax.scatter(H[i][0], H[i][2], s=60, color=col[reg[i]], edgecolor="#20374b", linewidth=1.0, zorder=3)
+    ax.set_xlim(-.62, .62); ax.set_ylim(-.92, .90)
+    order = ["root", "spine", "neck_head", "face", "breast", "arm", "hand", "leg", "toe"]
+    hs = [Line2D([], [], color=col[k], lw=4) for k in order] + \
+         [Line2D([], [], marker="o", ls="", mfc="white", mec="#20374b", mew=1.2, ms=9)]
+    ls = [f"{lab[k]} ({cnt[k]})" for k in order] + [f"{len(matched)} fitted to SMPL"]
+    lax = fig.add_axes([sk, 0, 1 - sk, 1]); lax.axis("off")
+    lax.legend(hs, ls, loc="center left", fontsize=14, frameon=False, handlelength=1.1, handletextpad=0.5,
+               labelspacing=0.12, borderaxespad=0, borderpad=0)
+    return _save(fig, "chart_anny_skeleton.png")
+
+
 CHARTS = {"cost": chart_cost, "temperature": chart_temperature, "recall": chart_recall, "depth": chart_depth,
-          "curves": chart_curves, "pheno": chart_pheno}
+          "curves": chart_curves, "pheno": chart_pheno, "smpl_skel": chart_smpl_skel,
+          "anny_skel": chart_anny_skel}
 
 
 # ---------------------------------------------------------------- elements (new content, in the base deck's style)

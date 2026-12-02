@@ -31,11 +31,11 @@ What exactly is missing? First, real labels. 3DPW is the standard real-world ben
 
 Here are my four research questions, each next to the part I built to answer it. One, real-image labels: a converter from SMPL to Anny and an independent label check. Two, a compact model: a ViT-L teacher with two corrections, and a ViT-B student that gets the teacher's heads and two distillation losses; an ablation separates the two. Three, several people: recall by crowd size on Relative Human. Four, video: a temporal filter and a landmark alignment. The conclusion answers the same four questions.
 
-## Slide 5: SMPL and Anny
+## Slide 5: SMPL and Anny: mesh, joints and parameters
 
-*main, new; 92 words, about 45 s.*
+*main, new; 208 words, about 105 s.*
 
-Here is the difference between the two body models. SMPL is used in most earlier work and in the 3DPW labels. It has 24 joints, and its shape is ten statistical coefficients without a direct meaning. Children need a separate model. Anny has 163 bones and eleven named shape values, such as age, gender and weight. So a prediction is easy to read, and age zero is a baby. Anny is openly licensed. On the left is one 3DPW person: the SMPL label and my converted Anny label of the same frame.
+Here are the two body models side by side. On the left is SMPL. It is used in most earlier work and in the 3DPW labels. The mesh has 6,890 vertices and the skeleton has 24 joints: the pelvis, three spine joints, neck and head, and nine joints on each side. Its shape is ten numbers called betas. They come from statistics over body scans, so one number has no direct meaning. The pose is one rotation per joint, 72 numbers. On the right is Anny. Its skeleton has 163 bones. Most of them are small bones in the face, the hands and the toes; the legend shows how many per body part. Its shape is eleven named values between zero and one, such as gender, age, weight and height. So a prediction is easy to read, and age zero is a baby. The large circles are the 24 points that I fit to the SMPL joints when I convert the 3DPW labels. The two photos show one 3DPW person: the SMPL label and my converted Anny label of the same frame. Both are labels, not predictions. Anny is openly licensed, and SMPL needs a separate model for infants; that is why Anny is interesting for this thesis.
 
 ## Slide 6: Baseline model architecture (Multi-HMR)
 

@@ -38,7 +38,7 @@ Checks run on every build (results in `validation.txt`): every number printed on
 | 2 | Problem statement | main | supervisor deck slide 2 |
 | 3 | Research gap | main | new |
 | 4 | Research questions and components | main | new |
-| 5 | SMPL and Anny | main | new |
+| 5 | SMPL and Anny: mesh, joints and parameters | main | new |
 | 6 | Baseline model architecture (Multi-HMR) | main | supervisor deck slide 3 |
 | 7 | My contributions | main | new |
 | 8 | Dataset | main | supervisor deck slide 14 |
@@ -115,7 +115,10 @@ Slide, value as printed, source (macro and its file in `docs/thesis/`, or a data
 | 5 | 24 | \BgSmplJoints (numbers_background.tex) | submitted thesis |
 | 5 | 163 | \BgAnnyBones (numbers_background.tex) | submitted thesis |
 | 5 | 11 | \BgAnnyPhenotypes (numbers_background.tex) | submitted thesis |
-| 5 | 2.0 | thesis | submitted thesis |
+| 5 | 10 | \BgSmplBetas (numbers_background.tex) | submitted thesis |
+| 5 | 6,890 | \BgSmplVertices (numbers_background.tex) | submitted thesis |
+| 5 | 72 | thesis | submitted thesis |
+| 5 | 23 | thesis | submitted thesis |
 | 6 | 672 | \BgInputRes (numbers_background.tex) | submitted thesis |
 | 8 | 579,860 | \DataAnnyOneTrainImages (numbers_data.tex) | submitted thesis |
 | 8 | 100 | \DataHoldoutImages (numbers_data.tex) | submitted thesis |
@@ -414,7 +417,9 @@ Slide, value as printed, source (macro and its file in `docs/thesis/`, or a data
 | Slide | File | What it shows |
 |---|---|---|
 | 5 | `docs/thesis/figures/img/F24_smpl_mesh_crop.jpg` | thesis Figure 2.2(a): SMPL label of a 3DPW person |
+| 5 | `docs/presentations/2026-12_defence/figures/chart_smpl_skeleton.png` | SMPL's 24 joints, schematic (positions illustrative), as thesis Figure 2.2(b) |
 | 5 | `docs/thesis/figures/img/F24_anny_mesh_crop.jpg` | thesis Figure 2.2(c): converted Anny label of the same person |
+| 5 | `docs/presentations/2026-12_defence/figures/chart_anny_skeleton.png` | Anny's 163-bone rest rig by region, as thesis Figure 2.2(d) |
 | 11 | `docs/presentations/2026-12_defence/figures/holdout_579862_panels.jpg` | thesis Figure 5.6 (holdout 579862): image, ground truth, initial model, teacher; tag band removed |
 | 15 | `docs/presentations/2026-12_defence/figures/chart_cost_vs_pve.png` | chart drawn by build_defence.py (thesis Tables 5.1 and 5.2) |
 | 17 | `docs/presentations/2026-12_defence/figures/chart_temperature_validation.png` | chart drawn by build_defence.py (thesis Table 5.5) |

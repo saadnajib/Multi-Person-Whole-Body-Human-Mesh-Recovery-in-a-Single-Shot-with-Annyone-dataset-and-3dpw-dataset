@@ -1,6 +1,6 @@
-Main-slide speaker notes: 2392 words in full, 2200 words before the authors' '-----' detail sections (about 18.3 min at 120 words per minute).
+Main-slide speaker notes: 2508 words in full, 2316 words before the authors' '-----' detail sections (about 19.3 min at 120 words per minute).
 42 slides: 22 main, 1 backup divider, 19 backup.
-Number check: 297 declared values, 0 problems.
+Number check: 300 declared values, 0 problems.
 Layout check (bounds, speaker notes, new text >= 14 pt): 0 problems.
 Base-deck text below 14 pt left unchanged: 1 runs.
 Depth-chart fits recomputed from the CSVs: base slope 0.333 intercept 2.360 n=222, final slope 0.419 intercept 1.746 n=214
