@@ -386,8 +386,8 @@ sbatch slurm/train/train_distill_vits_v8_final.sh
 
 | Job | What it does |
 |---|---|
-| `slurm/eval/run_eval_3dpw.sh` | Student on 3DPW-validation (Anny labels) |
-| `slurm/eval/run_eval_3dpw_teacher.sh` | Teacher on 3DPW-validation |
+| `slurm/eval/run_eval_3dpw.sh` | Historical: the earlier ViT-S student on 3DPW-validation. The current student and teacher are evaluated inside `slurm/experiments/exp8_distill_vitb.sh` and `exp7_final_model.sh` |
+| `slurm/eval/run_eval_3dpw_teacher.sh` | Historical: the earlier v9 teacher on 3DPW-validation |
 | `slurm/eval/run_eval_3dpw_test.sh` | **3DPW-test: run once, at the end** |
 | `slurm/history/run_eval_test.sh` | Legacy AnnyOne evaluation through `archive/train_v3.py` |
 | `slurm/eval/run_test.sh` | Dataloader smoke test (`scripts/analysis/test_loader.py`) |
@@ -507,7 +507,7 @@ Submit jobs from the repo root so that relative `logs/` paths resolve:
 
 ```bash
 mkdir -p logs
-sbatch slurm/train/train_teacher_v9_mixed.sh
+CHECK_ONLY=1 bash slurm/experiments/exp8_distill_vitb.sh   # dry run of the current student job
 sbatch slurm/demo/run_demo.sh
 ```
 
