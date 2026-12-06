@@ -56,7 +56,24 @@ SWEEP = [(f"Student-T{t}_student-temperature-{t}", f"Student, T={t}", f"the stud
          for t in (1, 2, 4, 8, 16)]
 # small files kept next to each checkpoint: the bone corrections needed to use it, and the run's recorded settings
 SIDE_FILES = ("bone_fix.json", "teacher_bone_fix.json", "student_fix_arg.txt", "settings.txt", "final_table.json")
+# the teacher's own correction at inference, as the student runs measured and stored it
+EXTRA = {"Base": [],
+         "Final": [("results/experiments/exp8_distill_vitb/student_vitb_from_v5_pc_dist5_bonefix_v23_e10_00009_e30/"
+                    "teacher_bone_fix.json", "bone_fix_at_inference.json")]}
 LABELS = "threedpw_anny_v23/labels"
+
+
+def bone_fix_from_settings(settings, root):
+    """Return the JSON passed as --bone_fix in a run's recorded train.py command, if it exists."""
+    if not settings.is_file():
+        return None
+    words = settings.read_text(errors="replace").replace("=", " ").split()
+    for i, w in enumerate(words[:-1]):
+        if w == "--bone_fix" and words[i + 1].endswith(".json"):
+            q = Path(words[i + 1].strip("'\""))
+            q = q if q.is_absolute() else root / q
+            return q if q.is_file() else None
+    return None
 RELEASED = ("Multi-HMR-Anny_released-baseline", "Multi-HMR-Anny", "the released baseline",
             "models/multiHMR/multiHMR_672_L_anny.pt", None)
 
@@ -78,6 +95,9 @@ def model_readme(entries):
              "(Muhammad Saad Najib). Folder names: <identifier used in the thesis appendix>_<name used in the main text>.",
              "Each folder holds the checkpoint and, where the run produced them, its bone correction (bone_fix.json,",
              "needed at inference for the teacher and the students), the recorded settings and the final result table.",
+             "Teacher runs: bone_fix_used_in_training.json is the correction they were trained with; for Final,",
+             "bone_fix_at_inference.json is the correction used when it is evaluated. Base's own correction is the",
+             "file Final was trained with (estimated on Base), so it is the same as Final's bone_fix_used_in_training.json.",
              "", "Folder | thesis identifier | main-text name | source path on the cluster"]
     lines += [f"{e[0]} | {e[1]} | {e[2]} | {e[3]}" for e in entries]
     lines += ["", "Models are described in thesis Table A.1 (model names and run identifiers) and Table A.2 (runs).",
@@ -112,6 +132,14 @@ def main():
                 q = root / run / s
                 if q.is_file():
                     files.append((q, f"{folder}/{s}"))
+            # the bone correction a teacher run was trained with is recorded only as a --bone_fix path in settings.txt
+            bf = bone_fix_from_settings(root / run / "settings.txt", root)
+            if bf is not None:
+                files.append((bf, f"{folder}/bone_fix_used_in_training.json"))
+        for src, arc in EXTRA.get(ident, ()):
+            q = root / src
+            if q.is_file():
+                files.append((q, f"{folder}/{arc}"))
         for q, _ in files:
             total_ckpt += q.stat().st_size
         ckpt_files.append((folder, ident, name, ckpt, files))
